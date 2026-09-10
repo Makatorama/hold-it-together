@@ -1,5 +1,7 @@
 using System.Security.Permissions;
 using BepInEx;
+using MonoMod.Cil;
+using UnityEngine;
 
 #pragma warning disable CS0618
 [assembly: SecurityPermission(SecurityAction.RequestMinimum, SkipVerification = true)]
@@ -15,4 +17,16 @@ public class Plugin : BaseUnityPlugin
     public const string Name = "Hold It Together";
 
     public const string Version = "0.1.0";
+
+    public static void LogNotPatched(ILCursor c) => Debug.LogError($"[{Name}] {c.Method.FullName} was not patched");
+
+    private void OnEnable()
+    {
+        RotHooks.Apply();
+    }
+
+    private void OnDisable()
+    {
+        RotHooks.Undo();
+    }
 }

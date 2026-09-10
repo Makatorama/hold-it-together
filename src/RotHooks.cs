@@ -1,0 +1,133 @@
+using Mono.Cecil.Cil;
+using MonoMod.Cil;
+using RWCustom;
+using UnityEngine;
+
+namespace HoldItTogether;
+
+internal static class RotHooks
+{
+    public static void Apply()
+    {
+        On.Player.ctor += On_Player_ctor;
+        On.Player.Update += On_Player_Update;
+        On.Player.SpitOutOfShortCut += On_Player_SpitOutOfShortCut;
+        On.Player.SuperHardSetPosition += On_Player_SuperHardSetPosition;
+        IL.DaddyTentacle.Update += IL_DaddyTentacle_Update;
+        On.PlayerGraphics.ctor += On_PlayerGraphics_ctor;
+        On.PlayerGraphics.InitiateSprites += On_PlayerGraphics_InitiateSprites;
+        On.PlayerGraphics.AddToContainer += On_PlayerGraphics_AddToContainer;
+        On.PlayerGraphics.Update += On_PlayerGraphics_Update;
+        On.PlayerGraphics.Reset += On_PlayerGraphics_Reset;
+        On.PlayerGraphics.DrawSprites += On_PlayerGraphics_DrawSprites;
+    }
+
+    public static void Undo()
+    {
+        On.Player.ctor -= On_Player_ctor;
+        On.Player.Update -= On_Player_Update;
+        On.Player.SpitOutOfShortCut -= On_Player_SpitOutOfShortCut;
+        On.Player.SuperHardSetPosition -= On_Player_SuperHardSetPosition;
+        IL.DaddyTentacle.Update -= IL_DaddyTentacle_Update;
+        On.PlayerGraphics.ctor -= On_PlayerGraphics_ctor;
+        On.PlayerGraphics.InitiateSprites -= On_PlayerGraphics_InitiateSprites;
+        On.PlayerGraphics.AddToContainer -= On_PlayerGraphics_AddToContainer;
+        On.PlayerGraphics.Update -= On_PlayerGraphics_Update;
+        On.PlayerGraphics.Reset -= On_PlayerGraphics_Reset;
+        On.PlayerGraphics.DrawSprites -= On_PlayerGraphics_DrawSprites;
+    }
+
+    private static void On_Player_ctor(On.Player.orig_ctor orig, Player self, AbstractCreature abstractCreature, World world)
+    {
+        orig(self, abstractCreature, world);
+
+        RotModule.Attach(self);
+    }
+
+    private static void On_Player_Update(On.Player.orig_Update orig, Player self, bool eu)
+    {
+        orig(self, eu);
+
+        RotModule.Of(self)?.Update();
+    }
+
+    private static void On_Player_SpitOutOfShortCut(On.Player.orig_SpitOutOfShortCut orig, Player self, IntVector2 pos, Room newRoom, bool spitOutAllSticks)
+    {
+        orig(self, pos, newRoom, spitOutAllSticks);
+
+        RotModule.Of(self)?.ResetTentacles();
+    }
+
+    private static void On_Player_SuperHardSetPosition(On.Player.orig_SuperHardSetPosition orig, Player self, Vector2 pos)
+    {
+        orig(self, pos);
+
+        RotModule.Of(self)?.ResetTentacles();
+    }
+
+    private static void IL_DaddyTentacle_Update(ILContext il)
+    {
+        ILCursor c = new(il);
+        int patched = 0;
+
+        while (c.TryGotoNext(MoveType.After,
+            i => i.MatchIsinst<DaddyLongLegs.IHaveTentacleHealthState>()
+        ))
+        {
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate((DaddyLongLegs.IHaveTentacleHealthState? state, DaddyTentacle tentacle) => state ?? tentacle.rotOwner as RotModule);
+
+            ++patched;
+        }
+
+        if (patched == 0)
+        {
+            Plugin.LogNotPatched(c);
+        }
+    }
+
+    private static void On_PlayerGraphics_ctor(On.PlayerGraphics.orig_ctor orig, PlayerGraphics self, PhysicalObject ow)
+    {
+        orig(self, ow);
+
+        if (RotModule.Of(self.player) is { } module)
+        {
+            RotGraphics.Attach(self, module);
+        }
+    }
+
+    private static void On_PlayerGraphics_InitiateSprites(On.PlayerGraphics.orig_InitiateSprites orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam)
+    {
+        orig(self, sLeaser, rCam);
+
+        RotGraphics.Of(self)?.InitiateSprites(sLeaser, rCam);
+    }
+
+    private static void On_PlayerGraphics_AddToContainer(On.PlayerGraphics.orig_AddToContainer orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, FContainer newContatiner)
+    {
+        orig(self, sLeaser, rCam, newContatiner);
+
+        RotGraphics.Of(self, sLeaser)?.AddToContainer(sLeaser);
+    }
+
+    private static void On_PlayerGraphics_Update(On.PlayerGraphics.orig_Update orig, PlayerGraphics self)
+    {
+        orig(self);
+
+        RotGraphics.Of(self)?.Update();
+    }
+
+    private static void On_PlayerGraphics_Reset(On.PlayerGraphics.orig_Reset orig, PlayerGraphics self)
+    {
+        orig(self);
+
+        RotGraphics.Of(self)?.Reset();
+    }
+
+    private static void On_PlayerGraphics_DrawSprites(On.PlayerGraphics.orig_DrawSprites orig, PlayerGraphics self, RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
+    {
+        orig(self, sLeaser, rCam, timeStacker, camPos);
+
+        RotGraphics.Of(self, sLeaser)?.DrawSprites(sLeaser, rCam, timeStacker, camPos);
+    }
+}
