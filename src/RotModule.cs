@@ -30,6 +30,7 @@ internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTenta
         Random.State state = Random.state;
 
         Random.InitState(body.SlugCatClass.value.GetHashCode());
+        GraphicsSeed = Random.Range(0, int.MaxValue);
 
         _body = body;
         _ai = new RotAI(body);
@@ -44,6 +45,8 @@ internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTenta
 
         Random.state = state;
     }
+
+    public int GraphicsSeed { get; }
 
     public DaddyGraphics.IHaveRotGraphics RotGraphicsOwner => RotGraphics.Of(_body.graphicsModule)!;
 
@@ -94,6 +97,8 @@ internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTenta
         UpdateSqueeze();
         UpdateTentacles();
     }
+
+    public bool IsCarried(PhysicalObject? physicalObject) => physicalObject != null && (physicalObject.grabbedBy.Any(grasp => grasp?.grabber == _body) || physicalObject == _body.slugOnBack?.slugcat);
 
     public void ResetTentacles()
     {
