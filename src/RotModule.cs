@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Noise;
 using RWCustom;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -99,6 +100,14 @@ internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTenta
     }
 
     public bool IsCarried(PhysicalObject? physicalObject) => physicalObject != null && (physicalObject.grabbedBy.Any(grasp => grasp?.grabber == _body) || physicalObject == _body.slugOnBack?.slugcat);
+
+    public void Hear(InGameNoise noise)
+    {
+        if (_room != null && _room == _body.room && noise.sourceObject is { room: not null } source && source != _body && !IsCarried(source))
+        {
+            _ai.noiseTracker.HeardNoise(noise);
+        }
+    }
 
     public void ResetTentacles()
     {

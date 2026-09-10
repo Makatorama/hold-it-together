@@ -1,5 +1,6 @@
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
+using Noise;
 using RWCustom;
 using UnityEngine;
 
@@ -20,6 +21,7 @@ internal static class RotHooks
         On.PlayerGraphics.Update += On_PlayerGraphics_Update;
         On.PlayerGraphics.Reset += On_PlayerGraphics_Reset;
         On.PlayerGraphics.DrawSprites += On_PlayerGraphics_DrawSprites;
+        On.Creature.HeardNoise += On_Creature_HeardNoise;
     }
 
     public static void Undo()
@@ -35,6 +37,7 @@ internal static class RotHooks
         On.PlayerGraphics.Update -= On_PlayerGraphics_Update;
         On.PlayerGraphics.Reset -= On_PlayerGraphics_Reset;
         On.PlayerGraphics.DrawSprites -= On_PlayerGraphics_DrawSprites;
+        On.Creature.HeardNoise -= On_Creature_HeardNoise;
     }
 
     private static void On_Player_ctor(On.Player.orig_ctor orig, Player self, AbstractCreature abstractCreature, World world)
@@ -129,5 +132,15 @@ internal static class RotHooks
         orig(self, sLeaser, rCam, timeStacker, camPos);
 
         RotGraphics.Of(self, sLeaser)?.DrawSprites(sLeaser, rCam, timeStacker, camPos);
+    }
+
+    private static void On_Creature_HeardNoise(On.Creature.orig_HeardNoise orig, Creature self, InGameNoise noise)
+    {
+        orig(self, noise);
+
+        if (self is Player player)
+        {
+            RotModule.Of(player)?.Hear(noise);
+        }
     }
 }
