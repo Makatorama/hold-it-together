@@ -12,6 +12,8 @@ internal static class RotHooks
     {
         On.Player.ctor += On_Player_ctor;
         On.Player.Update += On_Player_Update;
+        On.Player.MovementUpdate += On_Player_MovementUpdate;
+        On.Player.UpdateBodyMode += On_Player_UpdateBodyMode;
         On.Player.SpitOutOfShortCut += On_Player_SpitOutOfShortCut;
         On.Player.SuperHardSetPosition += On_Player_SuperHardSetPosition;
         IL.DaddyTentacle.Update += IL_DaddyTentacle_Update;
@@ -28,6 +30,8 @@ internal static class RotHooks
     {
         On.Player.ctor -= On_Player_ctor;
         On.Player.Update -= On_Player_Update;
+        On.Player.MovementUpdate -= On_Player_MovementUpdate;
+        On.Player.UpdateBodyMode -= On_Player_UpdateBodyMode;
         On.Player.SpitOutOfShortCut -= On_Player_SpitOutOfShortCut;
         On.Player.SuperHardSetPosition -= On_Player_SuperHardSetPosition;
         IL.DaddyTentacle.Update -= IL_DaddyTentacle_Update;
@@ -52,6 +56,23 @@ internal static class RotHooks
         orig(self, eu);
 
         RotModule.Of(self)?.Update();
+    }
+
+    private static void On_Player_MovementUpdate(On.Player.orig_MovementUpdate orig, Player self, bool eu)
+    {
+        RotModule.Of(self)?.Steer(self.input[0]);
+
+        orig(self, eu);
+    }
+
+    private static void On_Player_UpdateBodyMode(On.Player.orig_UpdateBodyMode orig, Player self)
+    {
+        if (RotModule.Of(self) is { IsTentacleWalking: true } && self.animation == Player.AnimationIndex.None)
+        {
+            self.standing = false;
+        }
+
+        orig(self);
     }
 
     private static void On_Player_SpitOutOfShortCut(On.Player.orig_SpitOutOfShortCut orig, Player self, IntVector2 pos, Room newRoom, bool spitOutAllSticks)
@@ -79,6 +100,24 @@ internal static class RotHooks
         {
             c.Emit(OpCodes.Ldarg_0);
             c.EmitDelegate((DaddyLongLegs.IHaveTentacleHealthState? state, DaddyTentacle tentacle) => state ?? tentacle.rotOwner as RotModule);
+
+            ++patched;
+        }
+
+        if (patched == 0)
+        {
+            Plugin.LogNotPatched(c);
+        }
+
+        patched = 0;
+
+        while (c.TryGotoNext(MoveType.After,
+            i => i.MatchCall<DaddyTentacle>("get_daddy"),
+            i => i.MatchCallvirt<Creature>("get_Consious")
+        ))
+        {
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate((bool isConscious, DaddyTentacle tentacle) => isConscious || (tentacle.rotOwner is RotModule && !tentacle.daddy.dead));
 
             ++patched;
         }

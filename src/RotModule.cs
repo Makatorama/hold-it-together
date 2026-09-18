@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 
 namespace HoldItTogether;
 
-internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTentacleHealthState
+internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTentacleHealthState
 {
     private const int MaxTentacles = 9;
 
@@ -65,9 +65,11 @@ internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTenta
 
     public bool RotDigesting => false;
 
-    public int RotStuckCounter => 0;
+    public int RotStuckCounter => _stuckCounter;
 
     public float[] TentacleHealth => _tentacleHealth;
+
+    public bool IsTentacleWalking { get; private set; }
 
     public static void Attach(Player player)
     {
@@ -97,6 +99,7 @@ internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTenta
         UpdateMoveDirection();
         UpdateSqueeze();
         UpdateTentacles();
+        Walk();
     }
 
     public bool IsCarried(PhysicalObject? physicalObject) => physicalObject != null && (physicalObject.grabbedBy.Any(grasp => grasp?.grabber == _body) || physicalObject == _body.slugOnBack?.slugcat);
@@ -119,8 +122,15 @@ internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTenta
 
     private void UpdateMoveDirection()
     {
+        if (IsTentacleWalking && !IsSteering)
+        {
+            return;
+        }
+
         Vector2 intent = new(_body.input[0].x, _body.input[0].y);
-        Vector2 pull = intent != Vector2.zero ? intent.normalized * 0.2f : Vector2.down * 0.06f;
+        Vector2 pull = IsSteering ? _steering.normalized * 0.2f
+            : intent != Vector2.zero ? intent.normalized * 0.2f
+            : Vector2.down * (TentaclePull / 10f);
 
         _moveDirection = (_moveDirection + pull).normalized;
     }
@@ -133,6 +143,7 @@ internal class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTenta
         }
 
         _room = room;
+        _pastPositions.Clear();
 
         foreach (var tentacle in _tentacles)
         {
