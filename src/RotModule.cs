@@ -87,6 +87,11 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public void Update()
     {
+        if (_tentacleGrasps.Any(grasp => grasp?.grabbed is VultureMask { maskGfx.ScavKing: true }))
+        {
+            _body.scavengerImmunity = 2400;
+        }
+
         if (_body.room is not { } room)
         {
             _squeeze = 1f;

@@ -28,9 +28,21 @@ internal static partial class RotHooks
         IL.Room.Update += AddTentacleGrasps;
         IL.PhysicalObject.Update += AddTentacleGrasps;
         IL.SaveState.BringUpToDate += AddTentacleGrasps;
+        IL.OracleBehavior.FindPlayer += AddTentacleGrasps;
+        IL.SSOracleBehavior.SeePlayer += AddTentacleGrasps;
+        IL.SSOracleBehavior.Update += AddTentacleGrasps;
+        IL.SLOracleBehaviorHasMark.Update += AddTentacleGrasps;
+        IL.SLOracleBehaviorNoMark.Update += AddTentacleGrasps;
+        IL.LizardAI.IUseARelationshipTracker_UpdateDynamicRelationship += AddTentacleGrasps;
+        IL.ScavengerAI.IUseARelationshipTracker_UpdateDynamicRelationship += AddTentacleGrasps;
+        IL.ScavengerOutpost.PlayerTracker.Update += AddTentacleGrasps;
+        IL.Watcher.BigMothAI.IUseARelationshipTracker_UpdateDynamicRelationship += AddTentacleGrasps;
         On.Creature.Grasp.Release += On_Grasp_Release;
         On.Player.ReleaseGrasp += On_Player_ReleaseGrasp;
         On.Player.Destroy += On_Player_Destroy;
+        On.ScavengerOutpost.PlayerTracker.Update += On_PlayerTracker_Update;
+        IL.VultureMask.Update += IL_VultureMask_Update;
+        On.Centipede.Update += On_Centipede_Update;
     }
 
     public static void Undo()
@@ -53,9 +65,21 @@ internal static partial class RotHooks
         IL.Room.Update -= AddTentacleGrasps;
         IL.PhysicalObject.Update -= AddTentacleGrasps;
         IL.SaveState.BringUpToDate -= AddTentacleGrasps;
+        IL.OracleBehavior.FindPlayer -= AddTentacleGrasps;
+        IL.SSOracleBehavior.SeePlayer -= AddTentacleGrasps;
+        IL.SSOracleBehavior.Update -= AddTentacleGrasps;
+        IL.SLOracleBehaviorHasMark.Update -= AddTentacleGrasps;
+        IL.SLOracleBehaviorNoMark.Update -= AddTentacleGrasps;
+        IL.LizardAI.IUseARelationshipTracker_UpdateDynamicRelationship -= AddTentacleGrasps;
+        IL.ScavengerAI.IUseARelationshipTracker_UpdateDynamicRelationship -= AddTentacleGrasps;
+        IL.ScavengerOutpost.PlayerTracker.Update -= AddTentacleGrasps;
+        IL.Watcher.BigMothAI.IUseARelationshipTracker_UpdateDynamicRelationship -= AddTentacleGrasps;
         On.Creature.Grasp.Release -= On_Grasp_Release;
         On.Player.ReleaseGrasp -= On_Player_ReleaseGrasp;
         On.Player.Destroy -= On_Player_Destroy;
+        On.ScavengerOutpost.PlayerTracker.Update -= On_PlayerTracker_Update;
+        IL.VultureMask.Update -= IL_VultureMask_Update;
+        On.Centipede.Update -= On_Centipede_Update;
     }
 
     private static void On_Creature_HeardNoise(On.Creature.orig_HeardNoise orig, Creature self, InGameNoise noise)
