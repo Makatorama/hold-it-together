@@ -45,6 +45,11 @@ internal partial class RotModule
 
         foreach (var tentacle in _tentacles)
         {
+            if (!tentacle.neededForLocomotion)
+            {
+                continue;
+            }
+
             float chunkGrip = Mathf.Pow(tentacle.chunksGripping, 0.5f);
 
             if (tentacle.atGrabDest)
@@ -154,7 +159,7 @@ internal partial class RotModule
         {
             float score = tentacle.ReleaseScore();
 
-            if (tentacle.atGrabDest && score > best)
+            if (tentacle.neededForLocomotion && tentacle.atGrabDest && score > best)
             {
                 best = score;
                 climber = tentacle;

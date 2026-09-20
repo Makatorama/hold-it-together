@@ -96,6 +96,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
         UpdateRoom(room);
         _ai.Update();
+
+        Control();
         UpdateMoveDirection();
         UpdateSqueeze();
         UpdateTentacles();
@@ -106,7 +108,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public void Hear(InGameNoise noise)
     {
-        if (_room != null && _room == _body.room && noise.sourceObject is { room: not null } source && source != _body && !IsCarried(source))
+        if (_room != null && _room == _body.room && noise.sourceObject is { room: not null } source && source != _body && !IsHeldOrReached(source) && !IsCarried(source))
         {
             _ai.noiseTracker.HeardNoise(noise);
         }
@@ -145,9 +147,10 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         _room = room;
         _pastPositions.Clear();
 
-        foreach (var tentacle in _tentacles)
+        for (int i = 0; i < MaxTentacles; ++i)
         {
-            tentacle.NewRoom(room);
+            _tentacles[i].NewRoom(room);
+            CancelReach(i);
         }
 
         _ai.NewRoom(room);
@@ -155,9 +158,17 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private void UpdateTentacles()
     {
-        foreach (var tentacle in _tentacles)
+        for (int i = 0; i < MaxTentacles; ++i)
         {
-            tentacle.Update();
+            if (_tentacleControls[i].IsManual)
+            {
+                UpdateManualTentacle(i);
+            }
+            else
+            {
+                _tentacles[i].neededForLocomotion = true;
+                _tentacles[i].Update();
+            }
         }
     }
 

@@ -6,10 +6,11 @@ using UnityEngine;
 
 namespace HoldItTogether;
 
-internal static class RotHooks
+internal static partial class RotHooks
 {
     public static void Apply()
     {
+        On.Creature.HeardNoise += On_Creature_HeardNoise;
         On.Player.ctor += On_Player_ctor;
         On.Player.Update += On_Player_Update;
         On.Player.MovementUpdate += On_Player_MovementUpdate;
@@ -23,11 +24,18 @@ internal static class RotHooks
         On.PlayerGraphics.Update += On_PlayerGraphics_Update;
         On.PlayerGraphics.Reset += On_PlayerGraphics_Reset;
         On.PlayerGraphics.DrawSprites += On_PlayerGraphics_DrawSprites;
-        On.Creature.HeardNoise += On_Creature_HeardNoise;
+
+        IL.Room.Update += AddTentacleGrasps;
+        IL.PhysicalObject.Update += AddTentacleGrasps;
+        IL.SaveState.BringUpToDate += AddTentacleGrasps;
+        On.Creature.Grasp.Release += On_Grasp_Release;
+        On.Player.ReleaseGrasp += On_Player_ReleaseGrasp;
+        On.Player.Destroy += On_Player_Destroy;
     }
 
     public static void Undo()
     {
+        On.Creature.HeardNoise -= On_Creature_HeardNoise;
         On.Player.ctor -= On_Player_ctor;
         On.Player.Update -= On_Player_Update;
         On.Player.MovementUpdate -= On_Player_MovementUpdate;
@@ -41,7 +49,23 @@ internal static class RotHooks
         On.PlayerGraphics.Update -= On_PlayerGraphics_Update;
         On.PlayerGraphics.Reset -= On_PlayerGraphics_Reset;
         On.PlayerGraphics.DrawSprites -= On_PlayerGraphics_DrawSprites;
-        On.Creature.HeardNoise -= On_Creature_HeardNoise;
+
+        IL.Room.Update -= AddTentacleGrasps;
+        IL.PhysicalObject.Update -= AddTentacleGrasps;
+        IL.SaveState.BringUpToDate -= AddTentacleGrasps;
+        On.Creature.Grasp.Release -= On_Grasp_Release;
+        On.Player.ReleaseGrasp -= On_Player_ReleaseGrasp;
+        On.Player.Destroy -= On_Player_Destroy;
+    }
+
+    private static void On_Creature_HeardNoise(On.Creature.orig_HeardNoise orig, Creature self, InGameNoise noise)
+    {
+        orig(self, noise);
+
+        if (self is Player player)
+        {
+            RotModule.Of(player)?.Hear(noise);
+        }
     }
 
     private static void On_Player_ctor(On.Player.orig_ctor orig, Player self, AbstractCreature abstractCreature, World world)
@@ -92,6 +116,23 @@ internal static class RotHooks
     private static void IL_DaddyTentacle_Update(ILContext il)
     {
         ILCursor c = new(il);
+        ILLabel label = c.DefineLabel();
+
+        if (c.TryGotoNext(MoveType.After,
+            i => i.MatchCall<Tentacle>("Update")
+        ))
+        {
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate((DaddyTentacle tentacle) => tentacle.rotOwner is RotModule module && module.IsManualTentacle(tentacle.tentacleNumber));
+            c.Emit(OpCodes.Brfalse, label);
+            c.Emit(OpCodes.Ret);
+            c.MarkLabel(label);
+        }
+        else
+        {
+            Plugin.LogNotPatched(c);
+        }
+
         int patched = 0;
 
         while (c.TryGotoNext(MoveType.After,
@@ -173,13 +214,4 @@ internal static class RotHooks
         RotGraphics.Of(self, sLeaser)?.DrawSprites(sLeaser, rCam, timeStacker, camPos);
     }
 
-    private static void On_Creature_HeardNoise(On.Creature.orig_HeardNoise orig, Creature self, InGameNoise noise)
-    {
-        orig(self, noise);
-
-        if (self is Player player)
-        {
-            RotModule.Of(player)?.Hear(noise);
-        }
-    }
 }
