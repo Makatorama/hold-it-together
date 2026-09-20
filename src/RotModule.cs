@@ -85,7 +85,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public static Color RotColor(Room? room) => room?.world.region?.regionParams.corruptionEffectColor ?? new Color(0f, 0f, 1f);
 
-    public void Update()
+    public void Update(bool eu)
     {
         if (_tentacleGrasps.Any(grasp => grasp?.grabbed is VultureMask { maskGfx.ScavKing: true }))
         {
@@ -102,7 +102,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         UpdateRoom(room);
         _ai.Update();
 
-        Control();
+        Control(eu);
         UpdateMoveDirection();
         UpdateSqueeze();
         UpdateTentacles();
@@ -155,7 +155,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         for (int i = 0; i < MaxTentacles; ++i)
         {
             _tentacles[i].NewRoom(room);
-            CancelReach(i);
+            CancelMotion(i);
         }
 
         _ai.NewRoom(room);

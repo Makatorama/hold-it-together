@@ -1,11 +1,16 @@
+using MoreSlugcats;
 using RWCustom;
 using UnityEngine;
+using Watcher;
+using Random = UnityEngine.Random;
 
 namespace HoldItTogether;
 
 internal partial class RotModule
 {
     private const float TentacleStrength = 1.5f;
+
+    private const float BodySpeedShare = 0.2f;
 
     private readonly TentacleControl[] _tentacleControls = [.. Enumerable.Range(0, MaxTentacles).Select(_ => new TentacleControl())];
 
@@ -20,6 +25,10 @@ internal partial class RotModule
     public bool IsHolding => _throwOrder.Count > 0;
 
     public Creature.Grasp?[] TentacleGrasps => _tentacleGrasps;
+
+    public bool HasHeldWeapon => FindHeldWeapon() != null;
+
+    private int ThrowingSkill => _body.slugcatStats.throwingSkill;
 
     public static bool IsTentacleGrasp(Creature.Grasp grasp) => grasp.graspUsed >= grasp.grabber.grasps.Length;
 
@@ -43,7 +52,9 @@ internal partial class RotModule
 
     public bool IsManualTentacle(int number) => _tentacleControls[number].IsManual;
 
-    private void Control()
+    public void StabGrabber(bool eu) => StabGrabber(FindHeldWeapon()!, _body.dangerGrasp.grabber, eu);
+
+    private void Control(bool eu)
     {
         if (_body.warpPointCooldown > 0 || _body.dead)
         {
@@ -77,6 +88,11 @@ internal partial class RotModule
                 _reorderCounter = 15;
                 StartReach();
             }
+        }
+
+        if (input[0].thrw && !input[1].thrw && _throwOrder.Count > 0)
+        {
+            Throw(_throwOrder[0], eu);
         }
     }
 
@@ -200,6 +216,29 @@ internal partial class RotModule
         TentacleControl control = _tentacleControls[index];
 
         tentacle.Update();
+
+        if (control.FollowThroughCounter > 0 && control.Thrown is { } thrown)
+        {
+            Vector2 thrownPosition = thrown.firstChunk.pos;
+
+            if (Vector2.Distance(tentacle.Tip.pos, thrownPosition) < 40f)
+            {
+                tentacle.Tip.pos = thrownPosition;
+            }
+            else
+            {
+                tentacle.Tip.vel += (thrownPosition - tentacle.Tip.pos).normalized * 6f;
+            }
+
+            --control.FollowThroughCounter;
+
+            if (control.FollowThroughCounter == 0)
+            {
+                control.Thrown = null;
+            }
+
+            return;
+        }
 
         Vector2 goal = GoalOf(index);
 
@@ -389,6 +428,261 @@ internal partial class RotModule
         Release(stick.TentacleIndex);
     }
 
+    private void Throw(HeldStick stick, bool eu)
+    {
+        PhysicalObject target = stick.Held;
+
+        if (target is Weapon weapon)
+        {
+            ThrowWeapon(weapon, eu);
+        }
+        else if (target is Frog frog)
+        {
+            ThrowFrog(frog, stick.ChunkIndex, eu);
+        }
+        else
+        {
+            Toss(target, stick.ChunkIndex);
+        }
+
+        (target as PlayerCarryableItem)?.Forbid();
+        Release(stick.TentacleIndex);
+        FollowThrough(stick.TentacleIndex, target);
+    }
+
+    private void FollowThrough(int index, PhysicalObject thrown)
+    {
+        _tentacleControls[index].FollowThroughCounter = 5;
+        _tentacleControls[index].Thrown = thrown;
+    }
+
+    private HeldStick? FindHeldWeapon() => _throwOrder.FirstOrDefault(stick => stick.Held is Spear) ?? _throwOrder.FirstOrDefault(stick => stick.Held is Weapon);
+
+    private void StabGrabber(HeldStick stick, Creature grabber, bool eu)
+    {
+        Weapon weapon = (Weapon)stick.Held;
+        Vector2 bodyPosition = _body.mainBodyChunk.pos;
+        BodyChunk chunk = NearestChunk(grabber, bodyPosition);
+
+        weapon.Thrown(_body, bodyPosition, bodyPosition, new IntVector2(bodyPosition.x < chunk.pos.x ? 1 : -1, 0), 1f, eu);
+
+        if (weapon is Spear spear)
+        {
+            ApplyThrowingSkill(spear);
+        }
+
+        weapon.meleeHitChunk = chunk;
+        Release(stick.TentacleIndex);
+        FollowThrough(stick.TentacleIndex, weapon);
+    }
+
+    private void ThrowWeapon(Weapon weapon, bool eu)
+    {
+        IntVector2 direction = AxisOf(_aim);
+
+        weapon.Thrown(_body, ThrowPosition(weapon.firstChunk), weapon.firstChunk.pos - _aim * 10f, direction, TentacleStrength, eu);
+        AimWithBodySpeed(weapon.firstChunk);
+        weapon.rotation = _aim;
+        weapon.lastRotation = _aim;
+        weapon.setRotation = _aim;
+        weapon.changeDirCounter = 0;
+
+        if (weapon is Spear spear)
+        {
+            ApplyThrowingSkill(spear);
+        }
+
+        if (_body.animation == Player.AnimationIndex.BellySlide && _body.rollCounter > 8 && _body.rollCounter < 15)
+        {
+            ApplySlideThrow(weapon, direction);
+        }
+
+        Recoil();
+    }
+
+    private void ThrowFrog(Frog frog, int chunkIndex, bool eu)
+    {
+        frog.ImmuneToLatch = _body;
+        frog.throwLatch = true;
+        frog.jumpStun = 40;
+
+        if (frog.bloodBank)
+        {
+            Toss(frog, chunkIndex);
+        }
+        else
+        {
+            frog.Thrown(_body, ThrowPosition(frog.firstChunk) + new Vector2(0f, 0.5f), frog.firstChunk.pos - _aim * 10f, AxisOf(_aim), TentacleStrength + 0.25f, eu);
+            AimWithBodySpeed(frog.firstChunk);
+        }
+    }
+
+    private void AimWithBodySpeed(BodyChunk chunk)
+    {
+        chunk.vel = _aim * (chunk.vel.magnitude + Vector2.Dot(_body.mainBodyChunk.vel, _aim) * BodySpeedShare);
+    }
+
+    private Vector2 ThrowPosition(BodyChunk chunk) => _body.room.GetTile(chunk.pos).Solid ? _body.mainBodyChunk.pos : chunk.pos;
+
+    private static IntVector2 AxisOf(Vector2 aim) => Mathf.Abs(aim.x) >= Mathf.Abs(aim.y) ? new IntVector2((int)Mathf.Sign(aim.x), 0) : new IntVector2(0, (int)Mathf.Sign(aim.y));
+
+    private void ApplyThrowingSkill(Spear spear)
+    {
+        if (ThrowingSkill == 0)
+        {
+            spear.throwModeFrames = 18;
+            spear.spearDamageBonus = Mathf.Pow(Random.value, 4f) * 0.3f + 0.6f;
+            spear.firstChunk.vel.x *= 0.77f;
+        }
+        else if (ThrowingSkill == 2)
+        {
+            spear.spearDamageBonus = _body.SlugCatClass == MoreSlugcatsEnums.SlugcatStatsName.Gourmand ? 3f : 1.25f;
+            spear.firstChunk.vel.x *= 1.2f;
+        }
+
+        if (_body.gourmandExhausted)
+        {
+            spear.spearDamageBonus = 0.3f;
+        }
+    }
+
+    private void ApplySlideThrow(Weapon weapon, IntVector2 direction)
+    {
+        if (direction.x == _body.rollDirection && ThrowingSkill > 0)
+        {
+            weapon.firstChunk.vel += _aim * 15f;
+
+            if (weapon.HeavyWeapon)
+            {
+                weapon.floorBounceFrames = 30;
+                weapon.firstChunk.goThroughFloors = false;
+                weapon.firstChunk.vel.y -= 5f;
+
+                if (weapon is Spear spear)
+                {
+                    spear.alwaysStickInWalls = true;
+                }
+            }
+        }
+        else if (direction.x == -_body.rollDirection && !_body.longBellySlide)
+        {
+            BodyChunk hipChunk = _body.bodyChunks[1];
+
+            weapon.firstChunk.vel.y += weapon is Spear ? 3f : 5f;
+            _body.rollCounter = 8;
+            _body.mainBodyChunk.pos.x += _body.rollDirection * 6f;
+            _body.room.AddObject(new ExplosionSpikes(_body.room, hipChunk.pos + new Vector2(_body.rollDirection * -40f, 0f), 6, 5.5f, 4f, 4.5f, 21f, new Color(1f, 1f, 1f, 0.25f)));
+            hipChunk.pos += new Vector2(_body.rollDirection * 6f, 17f);
+            _body.mainBodyChunk.vel.x += _body.rollDirection * 16f;
+            hipChunk.vel.x += _body.rollDirection * 16f;
+            _body.room.PlaySound(SoundID.Slugcat_Rocket_Jump, _body.mainBodyChunk);
+            _body.exitBellySlideCounter = 0;
+            _body.longBellySlide = true;
+        }
+    }
+
+    private void Recoil()
+    {
+        if (_body.animation == Player.AnimationIndex.ClimbOnBeam && ModManager.MMF && MMF.cfgClimbingGrip.Value)
+        {
+            _body.bodyChunks[0].vel += _aim * 2f;
+            _body.bodyChunks[1].vel -= _aim * 8f;
+        }
+        else
+        {
+            _body.bodyChunks[0].vel += _aim * 8f;
+            _body.bodyChunks[1].vel -= _aim * 4f;
+        }
+    }
+
+    private void Toss(PhysicalObject target, int chunkIndex)
+    {
+        _body.room.PlaySound(target is Creature ? SoundID.Slugcat_Throw_Creature : SoundID.Slugcat_Throw_Misc_Inanimate, target.bodyChunks[chunkIndex]);
+
+        if (target is UrbanToys.SoftToy && chunkIndex > 0)
+        {
+            return;
+        }
+
+        int direction = _aim.x < 0f ? -1 : 1;
+        float angle = Custom.LerpMap(target.TotalMass, 0.2f, 0.3f, 60f, 50f);
+        float speed = Custom.LerpMap(target.TotalMass, 0.2f, 0.3f, 12.5f, 8f, 2f);
+        Player.ObjectGrabability grabability = _body.Grabability(target);
+
+        if (grabability == Player.ObjectGrabability.OneHand)
+        {
+            speed *= 2f;
+            angle = 70f;
+        }
+
+        if (target is PlayerCarryableItem item)
+        {
+            speed *= item.ThrowPowerFactor;
+        }
+
+        if (target is JellyFish jellyFish)
+        {
+            jellyFish.Tossed(_body);
+        }
+
+        if (target is Player)
+        {
+            speed *= 0.35f;
+        }
+
+        if (target is FireEgg fireEgg)
+        {
+            fireEgg.Tossed(_body);
+        }
+        else if (target is VultureGrub grub)
+        {
+            grub.InitiateSignalCountDown();
+            speed *= 0.5f;
+        }
+        else if (target is Hazer hazer)
+        {
+            hazer.tossed = true;
+            speed = Mathf.Max(speed, 9f);
+        }
+
+        Vector2 toss = Custom.DegToVec(angle * direction);
+
+        if (grabability == Player.ObjectGrabability.Drag)
+        {
+            BodyChunk heldChunk = target.bodyChunks[chunkIndex];
+
+            heldChunk.vel += toss * (speed / Mathf.Max(0.5f, heldChunk.mass) * TentacleStrength);
+        }
+        else
+        {
+            float weight = Mathf.Lerp(target.TotalMass, 0.4f, 0.2f) * target.bodyChunks.Length;
+            float chunkSpeed = Mathf.Clamp(speed / weight, 4f, 14f) * TentacleStrength;
+
+            foreach (var chunk in target.bodyChunks)
+            {
+                if (chunk.vel.y < 0f)
+                {
+                    chunk.vel.y = 0f;
+                }
+
+                chunk.vel = Vector2.Lerp(chunk.vel * 0.35f, _body.mainBodyChunk.vel, Custom.LerpMap(target.TotalMass, 0.2f, 0.5f, 0.6f, 0.3f));
+                chunk.vel += toss * chunkSpeed;
+            }
+
+            if (speed > 4f && target is LanternMouse mouse)
+            {
+                mouse.Stun(20);
+            }
+        }
+
+        if (target is Snail snail)
+        {
+            snail.triggerTicker = 40;
+        }
+
+        _body.room.socialEventRecognizer.CreaturePutItemOnGround(target, _body);
+    }
+
     private void CancelReach(int index)
     {
         _tentacleControls[index].Reach = null;
@@ -411,7 +705,14 @@ internal partial class RotModule
             control.Stick = null;
         }
 
+        CancelMotion(index);
+    }
+
+    private void CancelMotion(int index)
+    {
         CancelReach(index);
+        _tentacleControls[index].FollowThroughCounter = 0;
+        _tentacleControls[index].Thrown = null;
     }
 
     private void PruneHeld()
@@ -433,7 +734,11 @@ internal partial class RotModule
 
         public HeldStick? Stick { get; set; }
 
-        public bool IsManual => Reach != null || Stick != null;
+        public int FollowThroughCounter { get; set; }
+
+        public PhysicalObject? Thrown { get; set; }
+
+        public bool IsManual => Reach != null || Stick != null || FollowThroughCounter > 0;
     }
 
     private class HeldStick(AbstractPhysicalObject body, PhysicalObject held, int chunkIndex, int tentacleIndex) : AbstractPhysicalObject.AbstractObjectStick(body, held.abstractPhysicalObject)
