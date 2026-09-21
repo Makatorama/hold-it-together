@@ -26,6 +26,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private float _squeeze;
 
+    private int _eyesClosed;
+
     private RotModule(Player body)
     {
         Random.State state = Random.state;
@@ -61,9 +63,9 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public Color RotEyeColor => RotColor(_body.room);
 
-    public int RotEyesClose => 0;
+    public int RotEyesClose => _eyesClosed;
 
-    public bool RotDigesting => false;
+    public bool RotDigesting => _meal != null;
 
     public int RotStuckCounter => _stuckCounter;
 
@@ -95,6 +97,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         if (_body.room is not { } room)
         {
             _squeeze = 1f;
+            StopMeal(false);
 
             return;
         }
@@ -106,6 +109,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         UpdateMoveDirection();
         UpdateSqueeze();
         UpdateTentacles();
+        UpdateEyes();
+        UpdateMeal(eu);
         Walk();
     }
 
@@ -201,6 +206,14 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
             {
                 chunk.pos = Vector2.Lerp(chunk.pos, _body.mainBodyChunk.pos, Custom.LerpMap(_squeeze, 0.8f, 1f, 0f, 0.5f));
             }
+        }
+    }
+
+    private void UpdateEyes()
+    {
+        if (_eyesClosed > 0)
+        {
+            --_eyesClosed;
         }
     }
 

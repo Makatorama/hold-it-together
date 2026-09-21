@@ -42,6 +42,8 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     private bool _isEyeCamouflaging;
 
+    private StaticSoundLoop? _digestLoop;
+
     private RotGraphics(PlayerGraphics graphics, RotModule module)
     {
         Random.State state = Random.state;
@@ -77,7 +79,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     public float BumpSize => 1f;
 
-    public float Digesting => 0f;
+    public float Digesting => _module.Digesting;
 
     public DaddyTentacle[] Tentacles => _module.RotTentacles;
 
@@ -187,6 +189,8 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         {
             eye.Update();
         }
+
+        UpdateDigestLoop();
     }
 
     public void Reset()
@@ -414,6 +418,25 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
     }
 
     private float Side(float timeStacker) => Mathf.Lerp(_lastSide, _side, timeStacker);
+
+    private void UpdateDigestLoop()
+    {
+        Room room = _graphics.player.room;
+
+        if (_digestLoop == null || _digestLoop.room != room)
+        {
+            _digestLoop = new StaticSoundLoop(SoundID.Daddy_Digestion_LOOP, _module.MiddleOfBody, room, 0f, 1f);
+        }
+
+        _digestLoop.Update();
+
+        if (_digestLoop.volume > 0f)
+        {
+            _digestLoop.pos = _module.MiddleOfBody;
+        }
+
+        _digestLoop.volume = Mathf.Lerp(_digestLoop.volume, Mathf.Pow(_module.Digesting, 0.8f), 0.2f);
+    }
 
     private bool ShouldArrangeEyes(float timeStacker)
     {

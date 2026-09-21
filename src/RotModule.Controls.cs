@@ -44,6 +44,8 @@ internal partial class RotModule
 
     public void ReleaseAll()
     {
+        StopMeal(false);
+
         for (int i = 0; i < _tentacleControls.Length; ++i)
         {
             Release(i);
@@ -94,6 +96,8 @@ internal partial class RotModule
         {
             Throw(_throwOrder[0], eu);
         }
+
+        UpdateMealHold(input[0].pckp);
     }
 
     private void StartReach()
@@ -159,7 +163,7 @@ internal partial class RotModule
             && !IsHeldOrReached(physicalObject);
     }
 
-    private bool IsHeldOrReached(PhysicalObject physicalObject) => _tentacleControls.Any(control => control.Stick?.Held == physicalObject || control.Reach == physicalObject);
+    private bool IsHeldOrReached(PhysicalObject physicalObject) => _meal?.Creature == physicalObject || _tentacleControls.Any(control => control.Stick?.Held == physicalObject || control.Reach == physicalObject);
 
     private static bool IsProtected(PhysicalObject physicalObject) => ModManager.CoopAvailable && !Custom.rainWorld.options.friendlySteal && physicalObject.grabbedBy.Any(grasp => grasp?.grabber is Player);
 
