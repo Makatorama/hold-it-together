@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 
 namespace HoldItTogether;
 
-internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTentacleHealthState
+internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTentacleHealthState, PhysicalObject.IHaveAppendages
 {
     private const int MaxTentacles = 9;
 
@@ -38,12 +38,14 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         _body = body;
         _ai = new RotAI(body);
         _tentacles = new DaddyTentacle[MaxTentacles];
+        body.appendages = [];
 
         float length = Mathf.Lerp(1440f, MaxTentacles * 192f, 0.5f) / MaxTentacles;
 
         for (int i = 0; i < MaxTentacles; ++i)
         {
             _tentacles[i] = new DaddyTentacle(body, this, body.bodyChunks[i % body.bodyChunks.Length], length, i, RestDirection(i)) { neededForLocomotion = true };
+            body.appendages.Add(new PhysicalObject.Appendage(body, i, _tentacles[i].tChunks.Length + 1) { ownerApps = this });
         }
 
         Random.state = state;
@@ -132,6 +134,44 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         }
     }
 
+    public void Hit(PhysicalObject.Appendage.Pos pos, float damage, float stunBonus)
+    {
+        int index = pos.appendage.appIndex;
+        DaddyTentacle tentacle = _tentacles[index];
+
+        damage /= 2.2f;
+        _tentacleHealth[index] -= damage;
+        tentacle.stun = Math.Max(tentacle.stun, (int)(damage * 48f + stunBonus / 2f));
+    }
+
+    public Vector2 AppendagePosition(int appendage, int segment) => segment == 0 ? _tentacles[appendage].connectedChunk.pos : _tentacles[appendage].tChunks[segment - 1].pos;
+
+    public void ApplyForceOnAppendage(PhysicalObject.Appendage.Pos pos, Vector2 momentum)
+    {
+        DaddyTentacle tentacle = _tentacles[pos.appendage.appIndex];
+        Vector2 push = momentum / 0.04f;
+
+        if (pos.prevSegment > 0)
+        {
+            Vector2 previousPush = push * (1f - pos.distanceToNext);
+
+            tentacle.tChunks[pos.prevSegment - 1].pos += previousPush;
+            tentacle.tChunks[pos.prevSegment - 1].vel += previousPush;
+        }
+        else
+        {
+            Vector2 bodyPush = momentum / tentacle.connectedChunk.mass * (1f - pos.distanceToNext);
+
+            tentacle.connectedChunk.pos += bodyPush;
+            tentacle.connectedChunk.vel += bodyPush;
+        }
+
+        Vector2 nextPush = push * pos.distanceToNext;
+
+        tentacle.tChunks[pos.prevSegment].pos += nextPush;
+        tentacle.tChunks[pos.prevSegment].vel += nextPush;
+    }
+
     private void UpdateMoveDirection()
     {
         if (IsTentacleWalking && !IsSteering)
@@ -170,6 +210,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     {
         for (int i = 0; i < MaxTentacles; ++i)
         {
+            _tentacleHealth[i] = Mathf.Min(1f, _tentacleHealth[i] + 0.0003f);
+
             if (_tentacleControls[i].IsManual)
             {
                 UpdateManualTentacle(i);

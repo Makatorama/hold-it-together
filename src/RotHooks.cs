@@ -44,6 +44,13 @@ internal static partial class RotHooks
         On.ScavengerOutpost.PlayerTracker.Update += On_PlayerTracker_Update;
         IL.VultureMask.Update += IL_VultureMask_Update;
         On.Centipede.Update += On_Centipede_Update;
+
+        IL.SharedPhysics.TraceProjectileAgainstBodyChunks += IL_SharedPhysics_TraceProjectileAgainstBodyChunks;
+        On.Creature.Violence += On_Creature_Violence;
+        IL.Weapon.Update += IL_Weapon_Update;
+        IL.Spear.HitSomething += IL_Spear_HitSomething;
+        IL.MoreSlugcats.LillyPuck.HitSomething += IL_LillyPuck_HitSomething;
+        IL.MoreSlugcats.SingularityBomb.HitSomething += IL_SingularityBomb_HitSomething;
     }
 
     public static void Undo()
@@ -82,6 +89,13 @@ internal static partial class RotHooks
         On.ScavengerOutpost.PlayerTracker.Update -= On_PlayerTracker_Update;
         IL.VultureMask.Update -= IL_VultureMask_Update;
         On.Centipede.Update -= On_Centipede_Update;
+
+        IL.SharedPhysics.TraceProjectileAgainstBodyChunks -= IL_SharedPhysics_TraceProjectileAgainstBodyChunks;
+        On.Creature.Violence -= On_Creature_Violence;
+        IL.Weapon.Update -= IL_Weapon_Update;
+        IL.Spear.HitSomething -= IL_Spear_HitSomething;
+        IL.MoreSlugcats.LillyPuck.HitSomething -= IL_LillyPuck_HitSomething;
+        IL.MoreSlugcats.SingularityBomb.HitSomething -= IL_SingularityBomb_HitSomething;
     }
 
     private static void On_Creature_HeardNoise(On.Creature.orig_HeardNoise orig, Creature self, InGameNoise noise)

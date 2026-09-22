@@ -197,7 +197,7 @@ internal partial class RotModule
         {
             DaddyTentacle tentacle = _tentacles[i];
 
-            if (_tentacleControls[i].IsManual)
+            if (_tentacleControls[i].IsManual || tentacle.stun > 0)
             {
                 continue;
             }
@@ -220,6 +220,22 @@ internal partial class RotModule
         TentacleControl control = _tentacleControls[index];
 
         tentacle.Update();
+
+        if (tentacle.stun > 0)
+        {
+            --tentacle.stun;
+            Release(index);
+        }
+
+        if (Mathf.Pow(Random.value, 0.35f) > _tentacleHealth[index])
+        {
+            tentacle.stun = Math.Max(tentacle.stun, (int)Mathf.Lerp(-4f, 14f, Mathf.Pow(Random.value, Mathf.Max(0f, _tentacleHealth[index]) * 20f + 0.5f)));
+        }
+
+        if (tentacle.stun > 0)
+        {
+            return;
+        }
 
         if (control.FollowThroughCounter > 0 && control.Thrown is { } thrown)
         {
