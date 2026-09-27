@@ -23,10 +23,12 @@ public class Plugin : BaseUnityPlugin
     private void OnEnable()
     {
         RotHooks.Apply();
+        FoodHooks.Apply();
     }
 
     private void OnDisable()
     {
         RotHooks.Undo();
+        FoodHooks.Undo();
     }
 }

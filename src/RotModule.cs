@@ -16,6 +16,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private readonly Player _body;
 
+    private readonly SystemState _system;
+
     private readonly RotAI _ai;
 
     private readonly DaddyTentacle[] _tentacles;
@@ -30,7 +32,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private int _eyesClosed;
 
-    private RotModule(Player body)
+    private RotModule(Player body, SystemState system)
     {
         Random.State state = Random.state;
 
@@ -38,6 +40,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         GraphicsSeed = Random.Range(0, int.MaxValue);
 
         _body = body;
+        _system = system;
         _ai = new RotAI(body);
         _tentacles = new DaddyTentacle[MaxTentacles];
         body.appendages = [];
@@ -83,7 +86,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
         if (game.IsStorySession && !game.wasAnArtificerDream && !player.isNPC && player.playerState.playerNumber == 0)
         {
-            _modulesOf.Add(player, new RotModule(player));
+            _modulesOf.Add(player, new RotModule(player, SystemState.Attach(game)));
         }
     }
 

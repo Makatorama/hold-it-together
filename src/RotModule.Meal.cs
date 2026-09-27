@@ -140,6 +140,7 @@ internal partial class RotModule
     {
         _ai.tracker.ForgetCreature(creature.abstractCreature);
         _body.SessionRecord?.AddEat(creature);
+        _system.EatingAlter = Alter.Rot;
 
         if (creature is IPlayerEdible { Edible: true } edible)
         {
@@ -156,6 +157,8 @@ internal partial class RotModule
         {
             _body.AddFood(creature.State.meatLeft);
         }
+
+        _system.EatingAlter = Alter.Slugcat;
 
         creature.Destroy();
     }
