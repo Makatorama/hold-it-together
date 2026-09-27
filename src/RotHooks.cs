@@ -13,7 +13,7 @@ internal static partial class RotHooks
         On.Creature.HeardNoise += On_Creature_HeardNoise;
         On.Player.ctor += On_Player_ctor;
         On.Player.Update += On_Player_Update;
-        On.Player.ThrowToGetFree += On_Player_ThrowToGetFree;
+        On.Player.checkInput += On_Player_checkInput;
         On.Player.MovementUpdate += On_Player_MovementUpdate;
         On.Player.UpdateBodyMode += On_Player_UpdateBodyMode;
         On.Player.SpitOutOfShortCut += On_Player_SpitOutOfShortCut;
@@ -58,7 +58,7 @@ internal static partial class RotHooks
         On.Creature.HeardNoise -= On_Creature_HeardNoise;
         On.Player.ctor -= On_Player_ctor;
         On.Player.Update -= On_Player_Update;
-        On.Player.ThrowToGetFree -= On_Player_ThrowToGetFree;
+        On.Player.checkInput -= On_Player_checkInput;
         On.Player.MovementUpdate -= On_Player_MovementUpdate;
         On.Player.UpdateBodyMode -= On_Player_UpdateBodyMode;
         On.Player.SpitOutOfShortCut -= On_Player_SpitOutOfShortCut;
@@ -122,21 +122,16 @@ internal static partial class RotHooks
         RotModule.Of(self)?.Update(eu);
     }
 
-    private static void On_Player_ThrowToGetFree(On.Player.orig_ThrowToGetFree orig, Player self, bool eu)
+    private static void On_Player_checkInput(On.Player.orig_checkInput orig, Player self)
     {
-        if (!self.grasps.Any(grasp => grasp?.grabbed is Weapon) && RotModule.Of(self) is { HasHeldWeapon: true } module)
-        {
-            module.StabGrabber(eu);
-        }
-        else
-        {
-            orig(self, eu);
-        }
+        orig(self);
+
+        RotModule.Of(self)?.ReadInput();
     }
 
     private static void On_Player_MovementUpdate(On.Player.orig_MovementUpdate orig, Player self, bool eu)
     {
-        RotModule.Of(self)?.Steer(self.input[0]);
+        RotModule.Of(self)?.Steer();
 
         orig(self, eu);
     }

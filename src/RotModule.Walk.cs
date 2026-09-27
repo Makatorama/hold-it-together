@@ -16,17 +16,7 @@ internal partial class RotModule
 
     private readonly List<IntVector2> _pastPositions = [];
 
-    private Vector2 _steering;
-
     private int _stuckCounter;
-
-    private bool IsSteering => _steering != Vector2.zero;
-
-    public void Steer(Player.InputPackage input)
-    {
-        IsTentacleWalking = input.jmp && !_body.monkAscension;
-        _steering = IsTentacleWalking ? Vector2.ClampMagnitude(HeldDirectionOf(input), 1f) : Vector2.zero;
-    }
 
     private void Walk()
     {
@@ -173,16 +163,4 @@ internal partial class RotModule
             climber.UpdateClimbGrabPos(ref path);
         }
     }
-
-    private static Vector2 HeldDirectionOf(Player.InputPackage input)
-    {
-        if (input.x == 0 && input.y == 0)
-        {
-            return Vector2.zero;
-        }
-
-        return DirectionOf(input);
-    }
-
-    private static Vector2 DirectionOf(Player.InputPackage input) => input.analogueDir != Vector2.zero ? input.analogueDir : new Vector2(input.x, input.y);
 }

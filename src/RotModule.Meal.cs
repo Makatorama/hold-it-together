@@ -13,9 +13,9 @@ internal partial class RotModule
 
     public Vector2 MiddleOfBody => (_body.bodyChunks[0].pos + _body.bodyChunks[1].pos) / 2f;
 
-    private void UpdateMealHold(bool isHoldingGrab)
+    private void UpdateMealHold()
     {
-        if (!isHoldingGrab || _meal != null || FindHeldEdible() is not { } stick || !_body.room.VisualContact(_body.mainBodyChunk.pos, stick.Held.firstChunk.pos))
+        if (!_rotInput[0].pckp || _meal != null || FindHeldEdible() is not { } stick || !_body.room.VisualContact(_body.mainBodyChunk.pos, stick.Held.firstChunk.pos))
         {
             _mealHoldTime = 0;
 

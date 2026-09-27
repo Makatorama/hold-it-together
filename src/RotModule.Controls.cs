@@ -26,8 +26,6 @@ internal partial class RotModule
 
     public Creature.Grasp?[] TentacleGrasps => _tentacleGrasps;
 
-    public bool HasHeldWeapon => FindHeldWeapon() != null;
-
     private int ThrowingSkill => _body.slugcatStats.throwingSkill;
 
     public static bool IsTentacleGrasp(Creature.Grasp grasp) => grasp.graspUsed >= grasp.grabber.grasps.Length;
@@ -54,8 +52,6 @@ internal partial class RotModule
 
     public bool IsManualTentacle(int number) => _tentacleControls[number].IsManual;
 
-    public void StabGrabber(bool eu) => StabGrabber(FindHeldWeapon()!, _body.dangerGrasp.grabber, eu);
-
     private void Control(bool eu)
     {
         if (_body.warpPointCooldown > 0 || _body.dead)
@@ -66,22 +62,20 @@ internal partial class RotModule
         }
 
         PruneHeld();
-        _aim = new Vector2(_body.flipDirection, 0f);
+        UpdateAim();
 
         if (_reorderCounter > 0)
         {
             --_reorderCounter;
         }
 
-        Player.InputPackage[] input = _body.input;
-
-        if (input[0].pckp && !input[1].pckp)
+        if (_rotInput[0].pckp && !_rotInput[1].pckp)
         {
             if (_reorderCounter > 0 && _throwOrder.Count > 1)
             {
                 ReorderHeld();
             }
-            else if (_throwOrder.Count > 0 && _body.input.Take(5).All(input => input.y < 0))
+            else if (_throwOrder.Count > 0 && _rotInput.Take(5).All(input => input.y < 0))
             {
                 PutDown(_throwOrder[0]);
             }
@@ -92,12 +86,29 @@ internal partial class RotModule
             }
         }
 
-        if (input[0].thrw && !input[1].thrw && _throwOrder.Count > 0)
+        if (_rotInput[0].thrw && !_rotInput[1].thrw && _throwOrder.Count > 0)
         {
-            Throw(_throwOrder[0], eu);
+            if (_body.dangerGrasp is { } danger && FindHeldWeapon() is { } stick)
+            {
+                StabGrabber(stick, danger.grabber, eu);
+            }
+            else
+            {
+                Throw(_throwOrder[0], eu);
+            }
         }
 
-        UpdateMealHold(input[0].pckp);
+        UpdateMealHold();
+    }
+
+    private void UpdateAim()
+    {
+        Vector2 direction = HeldDirectionOf(_rotInput[0]);
+
+        if (direction != Vector2.zero)
+        {
+            _aim = direction.normalized;
+        }
     }
 
     private void StartReach()
@@ -552,12 +563,12 @@ internal partial class RotModule
         {
             spear.throwModeFrames = 18;
             spear.spearDamageBonus = Mathf.Pow(Random.value, 4f) * 0.3f + 0.6f;
-            spear.firstChunk.vel.x *= 0.77f;
+            spear.firstChunk.vel *= 0.77f;
         }
         else if (ThrowingSkill == 2)
         {
             spear.spearDamageBonus = _body.SlugCatClass == MoreSlugcatsEnums.SlugcatStatsName.Gourmand ? 3f : 1.25f;
-            spear.firstChunk.vel.x *= 1.2f;
+            spear.firstChunk.vel *= 1.2f;
         }
 
         if (_body.gourmandExhausted)
@@ -624,15 +635,13 @@ internal partial class RotModule
             return;
         }
 
-        int direction = _aim.x < 0f ? -1 : 1;
-        float angle = Custom.LerpMap(target.TotalMass, 0.2f, 0.3f, 60f, 50f);
         float speed = Custom.LerpMap(target.TotalMass, 0.2f, 0.3f, 12.5f, 8f, 2f);
+        float inherited = Vector2.Dot(_body.mainBodyChunk.vel, _aim) * BodySpeedShare;
         Player.ObjectGrabability grabability = _body.Grabability(target);
 
         if (grabability == Player.ObjectGrabability.OneHand)
         {
             speed *= 2f;
-            angle = 70f;
         }
 
         if (target is PlayerCarryableItem item)
@@ -665,28 +674,20 @@ internal partial class RotModule
             speed = Mathf.Max(speed, 9f);
         }
 
-        Vector2 toss = Custom.DegToVec(angle * direction);
-
         if (grabability == Player.ObjectGrabability.Drag)
         {
             BodyChunk heldChunk = target.bodyChunks[chunkIndex];
 
-            heldChunk.vel += toss * (speed / Mathf.Max(0.5f, heldChunk.mass) * TentacleStrength);
+            heldChunk.vel += _aim * (speed / Mathf.Max(0.5f, heldChunk.mass) * TentacleStrength + inherited);
         }
         else
         {
             float weight = Mathf.Lerp(target.TotalMass, 0.4f, 0.2f) * target.bodyChunks.Length;
-            float chunkSpeed = Mathf.Clamp(speed / weight, 4f, 14f) * TentacleStrength;
+            float chunkSpeed = Mathf.Clamp(speed / weight, 4f, 14f) * TentacleStrength + inherited;
 
             foreach (var chunk in target.bodyChunks)
             {
-                if (chunk.vel.y < 0f)
-                {
-                    chunk.vel.y = 0f;
-                }
-
-                chunk.vel = Vector2.Lerp(chunk.vel * 0.35f, _body.mainBodyChunk.vel, Custom.LerpMap(target.TotalMass, 0.2f, 0.5f, 0.6f, 0.3f));
-                chunk.vel += toss * chunkSpeed;
+                chunk.vel = _aim * chunkSpeed;
             }
 
             if (speed > 4f && target is LanternMouse mouse)

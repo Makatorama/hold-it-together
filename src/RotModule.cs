@@ -10,6 +10,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 {
     private const int MaxTentacles = 9;
 
+    private const int RotSlot = 1;
+
     private static readonly ConditionalWeakTable<Player, RotModule> _modulesOf = new();
 
     private readonly Player _body;
