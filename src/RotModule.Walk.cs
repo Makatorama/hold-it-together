@@ -20,7 +20,7 @@ internal partial class RotModule
 
     private void Walk()
     {
-        if (!IsTentacleWalking || _body.bodyMode == Player.BodyModeIndex.CorridorClimb)
+        if (!IsTentacleWalking || _activeTentacleCount == 0 || _body.bodyMode == Player.BodyModeIndex.CorridorClimb)
         {
             _stuckCounter = 0;
             _pastPositions.Clear();
@@ -33,8 +33,10 @@ internal partial class RotModule
         float forward = 0f;
         float forwardFloor = Custom.LerpMap(_stuckCounter, 0f, StuckLevel, -0.1f, -1f);
 
-        foreach (var tentacle in _tentacles)
+        for (int i = 0; i < _activeTentacleCount; ++i)
         {
+            DaddyTentacle tentacle = _tentacles[i];
+
             if (!tentacle.neededForLocomotion)
             {
                 continue;
@@ -51,14 +53,12 @@ internal partial class RotModule
             {
                 Vector2 toGrip = (tentacle.floatGrabDest!.Value - _body.mainBodyChunk.pos).normalized;
 
-                forward += Mathf.Pow(Mathf.InverseLerp(forwardFloor, 0.85f, Vector2.Dot(toGrip, _moveDirection)), 0.8f) / MaxTentacles;
+                forward += Mathf.Pow(Mathf.InverseLerp(forwardFloor, 0.85f, Vector2.Dot(toGrip, _moveDirection)), 0.8f);
                 chunkGrip = Mathf.Lerp(chunkGrip, 1f, 0.75f);
             }
 
-            grip += chunkGrip / MaxTentacles;
+            grip += chunkGrip;
         }
-
-        bool isGripped = legsGrabbing > MaxTentacles / 2;
 
         UpdateStuckCounter(legsGrabbing);
 
@@ -67,14 +67,14 @@ internal partial class RotModule
             ShakeBody();
         }
 
-        if ((IsSteering && isGripped) || _stuckCounter > StuckLevel)
+        if ((IsSteering && CanFullySupport(legsGrabbing - 1)) || _stuckCounter > StuckLevel)
         {
             Regrip();
         }
 
-        float support = Mathf.Max(isGripped ? 1f : Mathf.Pow(grip, 0.3f), _squeeze);
+        float support = Mathf.Max(CanFullySupport(legsGrabbing) ? 1f : Mathf.Pow(grip / _activeTentacleCount, 0.3f), _squeeze);
         float pushExponent = Custom.LerpMap(_stuckCounter, StuckLevel, MaxStuck, 0.8f, 0.1f);
-        float push = Mathf.Pow(forward * grip, pushExponent);
+        float push = Mathf.Pow(forward / _activeTentacleCount * grip / _activeTentacleCount, pushExponent);
         float lift = Mathf.Min((GravityLift - 1f) * _steering.y + 1f, support * GravityLift);
         float maxSpeed = _body.slugcatStats.runspeedFac * 4.2f;
         Vector2 direction = _steering.normalized;
@@ -104,6 +104,8 @@ internal partial class RotModule
             _body.GoThroughFloors = true;
         }
     }
+
+    private bool CanFullySupport(int legsGrabbing) => legsGrabbing > 0 && legsGrabbing * 3 >= _activeTentacleCount;
 
     private void UpdateStuckCounter(int legsGrabbing)
     {
@@ -145,8 +147,9 @@ internal partial class RotModule
         DaddyTentacle? climber = null;
         float best = float.MinValue;
 
-        foreach (var tentacle in _tentacles)
+        for (int i = 0; i < _activeTentacleCount; ++i)
         {
+            DaddyTentacle tentacle = _tentacles[i];
             float score = tentacle.ReleaseScore();
 
             if (tentacle.neededForLocomotion && tentacle.atGrabDest && score > best)

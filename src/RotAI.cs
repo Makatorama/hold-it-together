@@ -48,13 +48,17 @@ internal class RotAI : ArtificialIntelligence, IAINoiseReaction
         }
 
         int index = graphics.FindEyeToward(noise.pos);
-        float interest = InterestOf(source, noise);
 
-        graphics.Eyes[index].ReactToSound(source);
-
-        if (interest * 40f > _reactionSoundDelay)
+        if (index >= 0)
         {
-            BurstBubbles(graphics, index, noise, interest);
+            float interest = InterestOf(source, noise);
+
+            graphics.Eyes[index].ReactToSound(source);
+
+            if (interest * 40f > _reactionSoundDelay)
+            {
+                BurstBubbles(graphics, index, noise, interest);
+            }
         }
     }
 

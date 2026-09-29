@@ -95,6 +95,13 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     private bool HasSprites => _sLeaser != null && _sLeaser.sprites.Length >= _firstSprite + _spriteCount;
 
+    private int StageEyeCount => SystemState.FronterOf(_module.Stage) switch
+    {
+        Alter.Slugcat => 1,
+        Alter.Rot => 3,
+        _ => 2
+    };
+
     public static void Attach(PlayerGraphics graphics, RotModule module) => _graphicsOf.Add(graphics, new RotGraphics(graphics, module));
 
     public static RotGraphics? Of(GraphicsModule? graphics)
@@ -229,10 +236,15 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
             return;
         }
 
-        _eyes[FindEyeToward(feelPos)].ReactToCreature(creatureRep);
-        _graphics.player.room.PlaySound(SoundID.Daddy_React_To_Tentacle_Touch, _graphics.player.mainBodyChunk.pos, _graphics.player.abstractPhysicalObject);
+        int index = FindEyeToward(feelPos);
 
-        _feelSomethingReactionDelay = Random.Range(10, 40);
+        if (index >= 0)
+        {
+            _eyes[index].ReactToCreature(creatureRep);
+            _graphics.player.room.PlaySound(SoundID.Daddy_React_To_Tentacle_Touch, _graphics.player.mainBodyChunk.pos, _graphics.player.abstractPhysicalObject);
+
+            _feelSomethingReactionDelay = Random.Range(10, 40);
+        }
     }
 
     public float TubeRadius(DaddyGraphics.DaddyTubeGraphic tube) => 2f;
@@ -264,10 +276,10 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
     public int FindEyeToward(Vector2 target)
     {
         Vector2 position = _graphics.player.mainBodyChunk.pos;
-        int index = 0;
+        int index = -1;
         float best = float.MinValue;
 
-        for (int i = 0; i < EyeCount; ++i)
+        for (int i = 0; i < StageEyeCount; ++i)
         {
             float score = Vector2.Dot((EyePosition(i, 1f) - position).normalized, (target - position).normalized)
                 - (_eyes[i].soundSource != null ? 1f : 0f)
@@ -464,30 +476,49 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
                 ? BothSidesShader
                 : RainWorld.TryGetRippleMaskedShaderVariant(_graphics.player.abstractPhysicalObject, "RippleBasic");
 
-        foreach (var tentacleGraphic in _tentacleGraphics)
+        for (int i = 0; i < _tentacleGraphics.Length; ++i)
         {
-            tentacleGraphic.DrawSprite(sLeaser, rCam, timeStacker, camPos);
+            DaddyGraphics.DaddyLegGraphic tentacleGraphic = _tentacleGraphics[i];
+            bool isShown = _module.IsActiveTentacle(i);
 
-            for (int i = tentacleGraphic.firstSprite; i < tentacleGraphic.firstSprite + tentacleGraphic.bumps.Length + 1; ++i)
+            if (isShown)
             {
-                FSprite sprite = sLeaser.sprites[i];
+                tentacleGraphic.DrawSprite(sLeaser, rCam, timeStacker, camPos);
+            }
 
-                sprite.shader = tentacleShader;
-                sprite.alpha = 1f - Camo;
-                sprite.isVisible = Camo < 1f;
+            for (int j = tentacleGraphic.firstSprite; j < tentacleGraphic.firstSprite + tentacleGraphic.sprites; ++j)
+            {
+                FSprite sprite = sLeaser.sprites[j];
+
+                if (j < tentacleGraphic.firstSprite + tentacleGraphic.bumps.Length + 1)
+                {
+                    sprite.shader = tentacleShader;
+                    sprite.alpha = 1f - Camo;
+                    sprite.isVisible = isShown && Camo < 1f;
+                }
+                else
+                {
+                    sprite.isVisible = isShown;
+                }
             }
         }
     }
 
     private void DrawEyes(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
     {
-        foreach (var eye in _eyes)
+        for (int i = 0; i < EyeCount; ++i)
         {
-            eye.DrawSprite(sLeaser, rCam, timeStacker, camPos);
+            DaddyGraphics.Eye eye = _eyes[i];
+            bool isVisible = i < StageEyeCount;
 
-            for (int i = eye.firstSprite; i < eye.firstSprite + eye.sprites; ++i)
+            if (isVisible)
             {
-                sLeaser.sprites[i].isVisible = true;
+                eye.DrawSprite(sLeaser, rCam, timeStacker, camPos);
+            }
+
+            for (int j = eye.firstSprite; j < eye.firstSprite + eye.sprites; ++j)
+            {
+                sLeaser.sprites[j].isVisible = isVisible;
             }
 
             if (!IsCamoMasked)

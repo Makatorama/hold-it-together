@@ -204,7 +204,7 @@ internal partial class RotModule
         int best = -1;
         float bestDistance = float.MaxValue;
 
-        for (int i = 0; i < MaxTentacles; ++i)
+        for (int i = 0; i < _activeTentacleCount; ++i)
         {
             DaddyTentacle tentacle = _tentacles[i];
 

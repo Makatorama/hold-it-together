@@ -30,6 +30,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private float _squeeze;
 
+    private int _activeTentacleCount = MaxTentacles;
+
     private int _eyesClosed;
 
     private RotModule(Player body, SystemState system)
@@ -49,7 +51,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
         for (int i = 0; i < MaxTentacles; ++i)
         {
-            _tentacles[i] = new DaddyTentacle(body, this, body.bodyChunks[i % body.bodyChunks.Length], length, i, RestDirection(i)) { neededForLocomotion = true };
+            _tentacles[i] = new DaddyTentacle(body, this, body.bodyChunks[i % body.bodyChunks.Length], length, i, RestDirection(i, MaxTentacles)) { neededForLocomotion = true };
             body.appendages.Add(new PhysicalObject.Appendage(body, i, _tentacles[i].tChunks.Length + 1) { ownerApps = this });
         }
 
@@ -78,6 +80,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public float[] TentacleHealth => _tentacleHealth;
 
+    public int Stage => _system.Stage;
+
     public bool IsTentacleWalking { get; private set; }
 
     public static void Attach(Player player)
@@ -93,6 +97,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     public static RotModule? Of(Player player) => _modulesOf.TryGetValue(player, out RotModule module) ? module : null;
 
     public static Color RotColor(Room? room) => room?.world.region?.regionParams.corruptionEffectColor ?? new Color(0f, 0f, 1f);
+
+    public bool IsActiveTentacle(int number) => number < _activeTentacleCount;
 
     public void Update(bool eu)
     {
@@ -110,6 +116,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         }
 
         UpdateRoom(room);
+        UpdateActiveTentacles();
         _ai.Update();
 
         Control(eu);
@@ -211,11 +218,62 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         _ai.NewRoom(room);
     }
 
+    private void UpdateActiveTentacles()
+    {
+        int count = TentacleCount(Stage);
+
+        if (count != _activeTentacleCount)
+        {
+            for (int i = 0; i < MaxTentacles; ++i)
+            {
+                DaddyTentacle tentacle = _tentacles[i];
+                bool wasActive = i < _activeTentacleCount;
+                bool isActive = i < count;
+
+                if (wasActive && !isActive)
+                {
+                    Release(i);
+                    DropStuckSpears(i);
+                }
+
+                if (isActive != wasActive)
+                {
+                    tentacle.Reset(tentacle.connectedChunk.pos);
+                }
+
+                if (isActive)
+                {
+                    tentacle.tentacleDir = RestDirection(i, count);
+                }
+
+                _body.appendages[i].canBeHit = isActive;
+            }
+
+            _activeTentacleCount = count;
+        }
+    }
+
+    private void DropStuckSpears(int index)
+    {
+        foreach (var stick in _body.abstractPhysicalObject.stuckObjects.ToList())
+        {
+            if (stick is AbstractPhysicalObject.AbstractSpearAppendageStick spearStick && spearStick.LodgedIn == _body.abstractPhysicalObject && spearStick.appendage == index && spearStick.Spear.realizedObject is Weapon weapon)
+            {
+                weapon.ChangeMode(Weapon.Mode.Free);
+            }
+        }
+    }
+
     private void UpdateTentacles()
     {
         for (int i = 0; i < MaxTentacles; ++i)
         {
             _tentacleHealth[i] = Mathf.Min(1f, _tentacleHealth[i] + 0.0003f);
+
+            if (i >= _activeTentacleCount)
+            {
+                continue;
+            }
 
             if (_tentacleControls[i].IsManual)
             {
@@ -264,5 +322,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         }
     }
 
-    private static Vector2 RestDirection(int index) => Custom.DegToVec(index * 360f / MaxTentacles);
+    private static int TentacleCount(int stage) => stage > 0 ? stage * 2 + 1 : 0;
+
+    private static Vector2 RestDirection(int index, int count) => Custom.DegToVec(index * 360f / count);
 }

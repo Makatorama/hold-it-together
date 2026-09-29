@@ -31,7 +31,7 @@ internal partial class RotModule
     {
         Player.InputPackage input = _rotInput[0];
 
-        IsTentacleWalking = input.jmp && !_body.monkAscension;
+        IsTentacleWalking = _activeTentacleCount > 0 && input.jmp && !_body.monkAscension;
         _steering = IsTentacleWalking ? Vector2.ClampMagnitude(HeldDirectionOf(input), 1f) : Vector2.zero;
 
         if (IsTentacleWalking)
