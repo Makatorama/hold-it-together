@@ -32,6 +32,10 @@ internal class SystemState
         };
     }
 
+    public static bool IsCoFronting(int stage) => FronterOf(stage) == null;
+
+    public static bool IsSlugcatSide(int stage) => stage * 2 < MaxStage;
+
     public void AddFood(Alter alter, int quarters)
     {
         if (alter == Alter.Slugcat)

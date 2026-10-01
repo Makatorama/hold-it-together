@@ -84,6 +84,10 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public bool IsTentacleWalking { get; private set; }
 
+    public bool CanGrabBatflies => StageFronter != Alter.Rot;
+
+    private Alter? StageFronter => SystemState.FronterOf(Stage);
+
     public static void Attach(Player player)
     {
         RainWorldGame game = player.abstractCreature.world.game;
@@ -102,6 +106,11 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public void Update(bool eu)
     {
+        if (StageFronter == Alter.Rot)
+        {
+            _body.dontEatExternalFoodSourceCounter = Math.Max(_body.dontEatExternalFoodSourceCounter, 1);
+        }
+
         if (_tentacleGrasps.Any(grasp => grasp?.grabbed is VultureMask { maskGfx.ScavKing: true }))
         {
             _body.scavengerImmunity = 2400;

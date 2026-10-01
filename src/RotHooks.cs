@@ -13,11 +13,13 @@ internal static partial class RotHooks
         On.Creature.HeardNoise += On_Creature_HeardNoise;
         On.Player.ctor += On_Player_ctor;
         On.Player.Update += On_Player_Update;
+        IL.Player.Update += IL_Player_Update;
+        IL.Player.SleepUpdate += IL_Player_SleepUpdate;
         On.Player.checkInput += On_Player_checkInput;
-        On.Player.MovementUpdate += On_Player_MovementUpdate;
         On.Player.UpdateBodyMode += On_Player_UpdateBodyMode;
         On.Player.SpitOutOfShortCut += On_Player_SpitOutOfShortCut;
         On.Player.SuperHardSetPosition += On_Player_SuperHardSetPosition;
+        On.Player.AllowGrabbingBatflys += On_Player_AllowGrabbingBatflys;
         IL.DaddyTentacle.Update += IL_DaddyTentacle_Update;
         On.PlayerGraphics.ctor += On_PlayerGraphics_ctor;
         On.PlayerGraphics.InitiateSprites += On_PlayerGraphics_InitiateSprites;
@@ -58,11 +60,13 @@ internal static partial class RotHooks
         On.Creature.HeardNoise -= On_Creature_HeardNoise;
         On.Player.ctor -= On_Player_ctor;
         On.Player.Update -= On_Player_Update;
+        IL.Player.Update -= IL_Player_Update;
+        IL.Player.SleepUpdate -= IL_Player_SleepUpdate;
         On.Player.checkInput -= On_Player_checkInput;
-        On.Player.MovementUpdate -= On_Player_MovementUpdate;
         On.Player.UpdateBodyMode -= On_Player_UpdateBodyMode;
         On.Player.SpitOutOfShortCut -= On_Player_SpitOutOfShortCut;
         On.Player.SuperHardSetPosition -= On_Player_SuperHardSetPosition;
+        On.Player.AllowGrabbingBatflys -= On_Player_AllowGrabbingBatflys;
         IL.DaddyTentacle.Update -= IL_DaddyTentacle_Update;
         On.PlayerGraphics.ctor -= On_PlayerGraphics_ctor;
         On.PlayerGraphics.InitiateSprites -= On_PlayerGraphics_InitiateSprites;
@@ -117,23 +121,32 @@ internal static partial class RotHooks
 
     private static void On_Player_Update(On.Player.orig_Update orig, Player self, bool eu)
     {
+        RotModule? module = RotModule.Of(self);
+
+        if (module != null)
+        {
+            BodyStats.Apply(self, module.Stage);
+            module.KeepOffClimbables();
+        }
+
         orig(self, eu);
 
-        RotModule.Of(self)?.Update(eu);
+        module?.Update(eu);
     }
+
+    private static void IL_Player_Update(ILContext il) => ChangeInput(il, (module, input) => module.DangerGraspInput(input));
+
+    private static void IL_Player_SleepUpdate(ILContext il) => ChangeInput(il, (module, input) => module.WakeInput(input));
 
     private static void On_Player_checkInput(On.Player.orig_checkInput orig, Player self)
     {
+        RotModule? module = RotModule.Of(self);
+
+        module?.UpdateStandStillOnMap();
+
         orig(self);
 
-        RotModule.Of(self)?.ReadInput();
-    }
-
-    private static void On_Player_MovementUpdate(On.Player.orig_MovementUpdate orig, Player self, bool eu)
-    {
-        RotModule.Of(self)?.Steer();
-
-        orig(self, eu);
+        module?.ReadInput();
     }
 
     private static void On_Player_UpdateBodyMode(On.Player.orig_UpdateBodyMode orig, Player self)
@@ -159,6 +172,8 @@ internal static partial class RotHooks
 
         RotModule.Of(self)?.ResetTentacles();
     }
+
+    private static bool On_Player_AllowGrabbingBatflys(On.Player.orig_AllowGrabbingBatflys orig, Player self) => orig(self) && RotModule.Of(self) is not { CanGrabBatflies: false };
 
     private static void IL_DaddyTentacle_Update(ILContext il)
     {
@@ -261,4 +276,20 @@ internal static partial class RotHooks
         RotGraphics.Of(self, sLeaser)?.DrawSprites(sLeaser, rCam, timeStacker, camPos);
     }
 
+    private static void ChangeInput(ILContext il, Func<RotModule, Player.InputPackage, Player.InputPackage> change)
+    {
+        ILCursor c = new(il);
+
+        if (c.TryGotoNext(MoveType.After,
+            i => i.MatchCall(typeof(RWInput), "PlayerInput")
+        ))
+        {
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate((Player.InputPackage input, Player self) => RotModule.Of(self) is { } module ? change(module, input) : input);
+        }
+        else
+        {
+            Plugin.LogNotPatched(c);
+        }
+    }
 }

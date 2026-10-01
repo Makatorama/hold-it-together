@@ -4,11 +4,24 @@ namespace HoldItTogether;
 
 internal partial class RotModule
 {
+    private Player.InputPackage _slugcatInput;
+
     private readonly Player.InputPackage[] _rotInput = new Player.InputPackage[10];
 
     private Vector2 _steering;
 
+    private bool HasInput => !_body.dead && _body.controller == null;
+
     private bool IsSteering => _steering != Vector2.zero;
+
+    public Player.InputPackage DangerGraspInput(Player.InputPackage input) => StageFronter == Alter.Rot ? default : input;
+
+    public Player.InputPackage WakeInput(Player.InputPackage input) => StageFronter == Alter.Rot ? _rotInput[0] : input;
+
+    public void UpdateStandStillOnMap()
+    {
+        _body.standStillOnMapButton = StageFronter != Alter.Rot;
+    }
 
     public void ReadInput()
     {
@@ -19,26 +32,73 @@ internal partial class RotModule
             rainWorld.ActivatePlayer(RotSlot);
         }
 
+        _slugcatInput = _body.input[0];
+
         for (int i = _rotInput.Length - 1; i > 0; --i)
         {
             _rotInput[i] = _rotInput[i - 1];
         }
 
-        _rotInput[0] = !_body.dead && _body.controller == null ? RWInput.PlayerInput(RotSlot) : default;
-    }
+        _rotInput[0] = HasInput ? RWInput.PlayerInput(RotSlot) : default;
 
-    public void Steer()
-    {
-        Player.InputPackage input = _rotInput[0];
-
-        IsTentacleWalking = _activeTentacleCount > 0 && input.jmp && !_body.monkAscension;
-        _steering = IsTentacleWalking ? Vector2.ClampMagnitude(HeldDirectionOf(input), 1f) : Vector2.zero;
-
-        if (IsTentacleWalking)
+        if (HasInput && StageFronter == Alter.Rot)
         {
-            _body.input[0] = WithDirection(_body.input[0], _steering);
+            _body.mapInput = _rotInput[0];
+
+            if (_rotInput[0].mp && (!ModManager.CoopAvailable || !_body.jollyButtonDown))
+            {
+                _rotInput[0] = _rotInput[0] with { x = 0, y = 0, analogueDir = Vector2.zero, jmp = false, thrw = false, pckp = false, spec = false };
+                _eyesClosed = Math.Max(_eyesClosed, 5);
+            }
+        }
+
+        Steer();
+
+        if (HasInput)
+        {
+            if (StageFronter == Alter.Rot)
+            {
+                _body.input[0] = LegInput();
+            }
+            else if (IsTentacleWalking)
+            {
+                _body.input[0] = WithDirection(_slugcatInput, _steering);
+            }
         }
     }
+
+    public void KeepOffClimbables()
+    {
+        if (StageFronter != Alter.Rot)
+        {
+            return;
+        }
+
+        _body.noGrabCounter = Math.Max(_body.noGrabCounter, 2);
+        _body.vineGrabDelay = Math.Max(_body.vineGrabDelay, 2);
+
+        if (_body.animation == Player.AnimationIndex.ZeroGPoleGrab)
+        {
+            _body.animation = Player.AnimationIndex.ZeroGSwim;
+        }
+        else if (_body.bodyMode == Player.BodyModeIndex.ClimbingOnBeam || _body.animation == Player.AnimationIndex.VineGrab)
+        {
+            _body.animation = Player.AnimationIndex.None;
+            _body.bodyMode = Player.BodyModeIndex.Default;
+            _body.vinePos = null;
+            _body.vineGrabDelay = Math.Max(_body.vineGrabDelay, 10);
+        }
+    }
+
+    private void Steer()
+    {
+        Vector2 direction = HeldDirectionOf(SystemState.IsSlugcatSide(Stage) ? _slugcatInput : _rotInput[0]);
+
+        IsTentacleWalking = HasInput && _activeTentacleCount > 0 && !_body.monkAscension && (StageFronter == Alter.Rot || _rotInput[0].jmp);
+        _steering = IsTentacleWalking ? Vector2.ClampMagnitude(direction, 1f) : Vector2.zero;
+    }
+
+    private Player.InputPackage LegInput() => WithDirection(_slugcatInput, _steering) with { jmp = false, pckp = false, thrw = false, spec = false, mp = _rotInput[0].mp };
 
     private static Player.InputPackage WithDirection(Player.InputPackage input, Vector2 direction)
     {
