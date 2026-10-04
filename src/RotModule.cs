@@ -84,9 +84,13 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public bool IsTentacleWalking { get; private set; }
 
-    public bool CanGrabBatflies => StageFronter != Alter.Rot;
+    public bool CanGrabBatflies => HandsAlter != null;
 
     private Alter? StageFronter => SystemState.FronterOf(Stage);
+
+    private Alter? CurrentFronter => _system.SwitchedFronter ?? StageFronter;
+
+    private Alter? HandsAlter => StageFronter == Alter.Rot ? null : _system.SwitchedFronter ?? Alter.Slugcat;
 
     public static void Attach(Player player)
     {
@@ -106,7 +110,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public void Update(bool eu)
     {
-        if (StageFronter == Alter.Rot)
+        if (HandsAlter == null)
         {
             _body.dontEatExternalFoodSourceCounter = Math.Max(_body.dontEatExternalFoodSourceCounter, 1);
         }

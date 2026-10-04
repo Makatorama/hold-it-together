@@ -38,7 +38,7 @@ internal static class FoodHooks
 
         if (quarters > 0)
         {
-            system.AddFood(system.EatingAlter, quarters);
+            system.AddFood(system.FedAlter, quarters);
         }
     }
 

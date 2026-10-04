@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 
 namespace HoldItTogether;
 
-internal class SystemState
+internal partial class SystemState
 {
     private const int MaxStage = 3;
 

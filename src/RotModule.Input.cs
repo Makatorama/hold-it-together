@@ -14,13 +14,21 @@ internal partial class RotModule
 
     private bool IsSteering => _steering != Vector2.zero;
 
-    public Player.InputPackage DangerGraspInput(Player.InputPackage input) => StageFronter == Alter.Rot ? default : input;
+    public Player.InputPackage DangerGraspInput(Player.InputPackage input)
+    {
+        return HandsAlter switch
+        {
+            Alter.Slugcat => input,
+            Alter.Rot => _rotInput[0],
+            _ => default
+        };
+    }
 
-    public Player.InputPackage WakeInput(Player.InputPackage input) => StageFronter == Alter.Rot ? _rotInput[0] : input;
+    public Player.InputPackage WakeInput(Player.InputPackage input) => CurrentFronter == Alter.Rot ? _rotInput[0] : input;
 
     public void UpdateStandStillOnMap()
     {
-        _body.standStillOnMapButton = StageFronter != Alter.Rot;
+        _body.standStillOnMapButton = CurrentFronter != Alter.Rot;
     }
 
     public void ReadInput()
@@ -32,6 +40,8 @@ internal partial class RotModule
             rainWorld.ActivatePlayer(RotSlot);
         }
 
+        _system.UpdateSwitch(_body.room.world.rainCycle, HasInput);
+
         _slugcatInput = _body.input[0];
 
         for (int i = _rotInput.Length - 1; i > 0; --i)
@@ -39,9 +49,11 @@ internal partial class RotModule
             _rotInput[i] = _rotInput[i - 1];
         }
 
-        _rotInput[0] = HasInput ? RWInput.PlayerInput(RotSlot) : default;
+        _rotInput[0] = !HasInput ? default
+            : _system.SwitchedFronter == Alter.Slugcat ? _slugcatInput
+            : RWInput.PlayerInput(RotSlot);
 
-        if (HasInput && StageFronter == Alter.Rot)
+        if (HasInput && CurrentFronter == Alter.Rot)
         {
             _body.mapInput = _rotInput[0];
 
@@ -56,7 +68,11 @@ internal partial class RotModule
 
         if (HasInput)
         {
-            if (StageFronter == Alter.Rot)
+            if (_system.SwitchedFronter == Alter.Rot)
+            {
+                _body.input[0] = _rotInput[0];
+            }
+            else if (StageFronter == Alter.Rot)
             {
                 _body.input[0] = LegInput();
             }
