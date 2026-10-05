@@ -24,6 +24,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private readonly float[] _tentacleHealth = [.. Enumerable.Repeat(1f, MaxTentacles)];
 
+    private readonly Hallucination _hallucination;
+
     private Room? _room;
 
     private Vector2 _moveDirection = Vector2.down;
@@ -54,6 +56,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
             _tentacles[i] = new DaddyTentacle(body, this, body.bodyChunks[i % body.bodyChunks.Length], length, i, RestDirection(i, MaxTentacles)) { neededForLocomotion = true };
             body.appendages.Add(new PhysicalObject.Appendage(body, i, _tentacles[i].tChunks.Length + 1) { ownerApps = this });
         }
+
+        _hallucination = new Hallucination(body, system);
 
         Random.state = state;
     }
@@ -139,6 +143,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         UpdateEyes();
         UpdateMeal(eu);
         Walk();
+
+        _hallucination.Update();
     }
 
     public bool IsCarried(PhysicalObject? physicalObject) => physicalObject != null && (physicalObject.grabbedBy.Any(grasp => grasp?.grabber == _body) || physicalObject == _body.slugOnBack?.slugcat);

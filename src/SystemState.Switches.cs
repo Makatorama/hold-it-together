@@ -2,15 +2,20 @@ namespace HoldItTogether;
 
 internal partial class SystemState
 {
+    public const int HallucinationLeadLength = 60;
+
     public Alter? SwitchedFronter { get; private set; }
 
     public Alter FedAlter => SwitchedFronter ?? EatingAlter;
+
+    public bool IsHallucinating { get; private set; }
 
     public void UpdateSwitch(RainCycle rain, bool hasInput)
     {
         Alter? other = hasInput ? SwitchAlterOf(Stage) : null;
 
         SwitchedFronter = IsOthersDot(rain, rain.timer) ? other : null;
+        IsHallucinating = other != null && IsOthersDot(rain, rain.timer + HallucinationLeadLength);
     }
 
     private static Alter? SwitchAlterOf(int stage)
