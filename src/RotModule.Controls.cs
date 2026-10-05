@@ -50,7 +50,7 @@ internal partial class RotModule
         }
     }
 
-    public bool IsManualTentacle(int number) => _tentacleControls[number].IsManual;
+    public bool IsManualTentacle(int number) => IsCurrentTentacle(number) && _tentacleControls[number - _firstTentacle].IsManual;
 
     private void Control(bool eu)
     {
@@ -238,9 +238,9 @@ internal partial class RotModule
             Release(index);
         }
 
-        if (Mathf.Pow(Random.value, 0.35f) > _tentacleHealth[index])
+        if (Mathf.Pow(Random.value, 0.35f) > _tentacleHealth[_firstTentacle + index])
         {
-            tentacle.stun = Math.Max(tentacle.stun, (int)Mathf.Lerp(-4f, 14f, Mathf.Pow(Random.value, Mathf.Max(0f, _tentacleHealth[index]) * 20f + 0.5f)));
+            tentacle.stun = Math.Max(tentacle.stun, (int)Mathf.Lerp(-4f, 14f, Mathf.Pow(Random.value, Mathf.Max(0f, _tentacleHealth[_firstTentacle + index]) * 20f + 0.5f)));
         }
 
         if (tentacle.stun > 0)

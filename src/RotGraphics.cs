@@ -8,7 +8,7 @@ namespace HoldItTogether;
 
 internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 {
-    private const int EyeCount = 3;
+    private const int SmallEyeCount = 3;
 
     private static readonly ConditionalWeakTable<GraphicsModule, RotGraphics> _graphicsOf = new();
 
@@ -20,11 +20,21 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     private readonly int _spriteCount;
 
+    private readonly DaddyGraphics.DaddyDeadLeg[] _deadLegs;
+
+    private readonly DaddyGraphics.DaddyDangleTube[] _danglers;
+
+    private readonly DaddyGraphics.DaddyTubeGraphic[] _allTubes;
+
+    private readonly bool[] _lastShownTubes;
+
     private readonly DaddyGraphics.Eye[] _eyes;
 
-    private readonly Vector2[] _eyePositions = new Vector2[EyeCount];
+    private readonly Vector2[] _eyePositions;
 
-    private readonly bool[] _isEyeBehind = new bool[EyeCount];
+    private readonly float[] _eyeRadii;
+
+    private readonly bool[] _isEyeBehind;
 
     private int _firstSprite;
 
@@ -55,20 +65,65 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
         _tentacleGraphics = new DaddyGraphics.DaddyLegGraphic[module.RotTentacles.Length];
 
-        for (int i = 0; i < _tentacleGraphics.Length; ++i)
+        for (int i = 0; i < RotModule.MaxTentacles; ++i)
         {
             _tentacleGraphics[i] = new DaddyGraphics.DaddyLegGraphic(graphics, this, i, 0);
-            _spriteCount += _tentacleGraphics[i].sprites;
         }
 
-        _eyes = new DaddyGraphics.Eye[EyeCount];
+        _eyePositions = new Vector2[SmallEyeCount];
+        _eyeRadii = new float[SmallEyeCount];
+        _eyes = new DaddyGraphics.Eye[SmallEyeCount];
 
-        for (int i = 0; i < EyeCount; ++i)
+        for (int i = 0; i < SmallEyeCount; ++i)
         {
             _eyePositions[i] = new Vector2(Mathf.Pow(Random.value, 2f) * 0.95f, Random.value);
-            _eyes[i] = new DaddyGraphics.Eye(graphics, this, i, EyeRadius(i), false, 0);
-            _spriteCount += _eyes[i].sprites;
+            _eyeRadii[i] = EyeRadius(i);
+            _eyes[i] = new DaddyGraphics.Eye(graphics, this, i, _eyeRadii[i], false, 0);
         }
+
+        Random.InitState(module.GameSeed);
+
+        for (int i = RotModule.MaxTentacles; i < _tentacleGraphics.Length; ++i)
+        {
+            _tentacleGraphics[i] = new DaddyGraphics.DaddyLegGraphic(graphics, this, i, 0);
+        }
+
+        BodyChunk[] chunks = graphics.player.bodyChunks;
+        List<int> freeChunks = [];
+        int partCount = Random.Range(5, 15);
+
+        _deadLegs = new DaddyGraphics.DaddyDeadLeg[Random.Range(2, Random.Range(2, partCount))];
+
+        for (int i = 0; i < _deadLegs.Length; ++i)
+        {
+            if (freeChunks.Count == 0)
+            {
+                freeChunks.AddRange(Enumerable.Range(0, chunks.Length));
+            }
+
+            _deadLegs[i] = new DaddyGraphics.DaddyDeadLeg(graphics, this, i, Random.Range(4, Random.Range(8, 17)), 0, chunks[freeChunks[Random.Range(0, freeChunks.Count)]], chunks[Random.Range(0, chunks.Length)]);
+            freeChunks.Remove(_deadLegs[i].bodyParts[0].connection.index);
+        }
+
+        _danglers = Danglers(partCount - _deadLegs.Length);
+        _allTubes = [.. _tentacleGraphics, .. _deadLegs, .. _danglers];
+        _lastShownTubes = new bool[_allTubes.Length];
+
+        int eyeCount = SmallEyeCount + Random.Range(4, 8);
+
+        Array.Resize(ref _eyePositions, eyeCount);
+        Array.Resize(ref _eyeRadii, eyeCount);
+        Array.Resize(ref _eyes, eyeCount);
+        _isEyeBehind = new bool[eyeCount];
+
+        LayOutBodyEyes();
+
+        for (int i = SmallEyeCount; i < eyeCount; ++i)
+        {
+            _eyes[i] = new DaddyGraphics.Eye(graphics, this, i, _eyeRadii[i], false, 0);
+        }
+
+        _spriteCount = _allTubes.Sum(tube => tube.sprites) + _eyes.Sum(eye => eye.sprites);
 
         Random.state = state;
     }
@@ -87,7 +142,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     private static FShader BothSidesShader => RainWorld.TryGetRippleMaskedShaderVariant(-1, "RippleBasic");
 
-    private float Camo => _graphics.player.camoProgress;
+    private float Camo => _module.IsTransformed ? 0f : _graphics.player.camoProgress;
 
     private bool IsCamoMasked => _graphics.player.SlugCatClass == WatcherEnums.SlugcatStatsName.Watcher && !_graphics.useSimpleCamo;
 
@@ -128,11 +183,11 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
         int nextSprite = _firstSprite;
 
-        foreach (var tentacleGraphic in _tentacleGraphics)
+        foreach (var tube in _allTubes)
         {
-            tentacleGraphic.firstSprite = nextSprite;
-            tentacleGraphic.InitiateSprites(sLeaser, rCam);
-            nextSprite += tentacleGraphic.sprites;
+            tube.firstSprite = nextSprite;
+            tube.InitiateSprites(sLeaser, rCam);
+            nextSprite += tube.sprites;
         }
 
         foreach (var eye in _eyes)
@@ -164,9 +219,9 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
         FSprite bodySprite = sLeaser.sprites[0];
 
-        foreach (var tentacleGraphic in _tentacleGraphics)
+        foreach (var tube in _allTubes)
         {
-            MoveSprites(sLeaser, tentacleGraphic.firstSprite, tentacleGraphic.sprites, bodySprite.container, bodySprite, isBehind: true);
+            MoveSprites(sLeaser, tube.firstSprite, tube.sprites, bodySprite.container, bodySprite, isBehind: true);
         }
 
         ArrangeEyes(sLeaser, 1f);
@@ -187,9 +242,21 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
             --_feelSomethingReactionDelay;
         }
 
-        foreach (var tentacleGraphic in _tentacleGraphics)
+        for (int i = 0; i < _allTubes.Length; ++i)
         {
-            tentacleGraphic.Update();
+            bool isShown = i < _tentacleGraphics.Length ? _module.IsActiveTentacle(i) : _module.IsTransformed;
+
+            if (isShown && !_lastShownTubes[i])
+            {
+                _allTubes[i].Reset(_graphics.player.mainBodyChunk.pos);
+            }
+
+            _lastShownTubes[i] = isShown;
+
+            if (isShown)
+            {
+                _allTubes[i].Update();
+            }
         }
 
         foreach (var eye in _eyes)
@@ -202,12 +269,30 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     public void Reset()
     {
-        _side = _graphics.player.flipDirection;
+        Player body = _graphics.player;
+
+        _side = body.flipDirection;
         _lastSide = _side;
 
-        foreach (var tentacleGraphic in _tentacleGraphics)
+        foreach (var deadLeg in _deadLegs)
         {
-            tentacleGraphic.Reset(_graphics.player.mainBodyChunk.pos);
+            foreach (var part in deadLeg.bodyParts)
+            {
+                part.Reset(body.firstChunk.pos);
+            }
+        }
+
+        foreach (var dangler in _danglers)
+        {
+            foreach (var part in dangler.bodyParts)
+            {
+                part.Reset(body.firstChunk.pos);
+            }
+        }
+
+        foreach (var tube in _allTubes)
+        {
+            tube.Reset(body.mainBodyChunk.pos);
         }
     }
 
@@ -218,7 +303,19 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
             return;
         }
 
-        _bodyColor = sLeaser.sprites[0].color;
+        if (_module.IsTransformed)
+        {
+            _bodyColor = rCam.currentPalette.blackColor;
+
+            for (int i = 0; i < _firstSprite; ++i)
+            {
+                sLeaser.sprites[i].isVisible = false;
+            }
+        }
+        else
+        {
+            _bodyColor = sLeaser.sprites[0].color;
+        }
 
         if (ShouldArrangeEyes(timeStacker))
         {
@@ -226,6 +323,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         }
 
         DrawTentacles(sLeaser, rCam, timeStacker, camPos);
+        DrawHangingParts(sLeaser, rCam, timeStacker, camPos);
         DrawEyes(sLeaser, rCam, timeStacker, camPos);
     }
 
@@ -251,7 +349,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     public Color TubeEffectColor(DaddyGraphics.DaddyTubeGraphic tube) => _module.RotEyeColor;
 
-    public Color TubeBumpColor(DaddyGraphics.DaddyTubeGraphic tube) => _module.RotEyeColor;
+    public Color TubeBumpColor(DaddyGraphics.DaddyTubeGraphic tube) => tube is DaddyGraphics.DaddyDeadLeg deadLeg ? _module.RotEyeColor * Mathf.Lerp(0.5f, 0.2f, deadLeg.deadness) : _module.RotEyeColor;
 
     public Color RotBodyColor() => _bodyColor;
 
@@ -261,16 +359,34 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     public Vector2 EyePosition(int index, float timeStacker)
     {
-        (Vector2 point, Vector2 perpendicular, float radius) = SpinePosition(_eyePositions[index].x, timeStacker);
+        (Vector2 hips, Vector2 head) = Spine(timeStacker);
+        Vector2 position = _eyePositions[index];
 
-        return point + perpendicular * (Mathf.Abs(radius + 2f - _eyes[index].rad) * SideAt(_eyePositions[index].x, timeStacker) * _eyePositions[index].y);
+        if (index >= SmallEyeCount)
+        {
+            Vector2 direction = (head - SpinePoint(3, timeStacker)).normalized;
+
+            return Vector2.Lerp(hips, head, 0.5f) + (direction * position.x + new Vector2(-direction.y, direction.x) * position.y) * (1f - _module.Squeeze);
+        }
+
+        (Vector2 point, Vector2 perpendicular, float radius) = SpinePosition(position.x, timeStacker);
+
+        return point + perpendicular * (Mathf.Abs(radius + 2f - _eyeRadii[index]) * SideAt(position.x, timeStacker) * position.y);
     }
 
     public Vector2 EyePushOutFromPos(int index, float timeStacker)
     {
-        (Vector2 point, Vector2 perpendicular, _) = SpinePosition(_eyePositions[index].x, timeStacker);
+        (Vector2 hips, Vector2 head) = Spine(timeStacker);
+        Vector2 position = _eyePositions[index];
 
-        return point - perpendicular * (SideAt(_eyePositions[index].x, timeStacker) * _eyePositions[index].y * 200f);
+        if (index >= SmallEyeCount)
+        {
+            return Vector2.Lerp(hips, head, 0.5f);
+        }
+
+        (Vector2 point, Vector2 perpendicular, _) = SpinePosition(position.x, timeStacker);
+
+        return point - perpendicular * (SideAt(position.x, timeStacker) * position.y * 200f);
     }
 
     public int FindEyeToward(Vector2 target)
@@ -279,8 +395,13 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         int index = -1;
         float best = float.MinValue;
 
-        for (int i = 0; i < StageEyeCount; ++i)
+        for (int i = 0; i < _eyes.Length; ++i)
         {
+            if (!IsShown(i))
+            {
+                continue;
+            }
+
             float score = Vector2.Dot((EyePosition(i, 1f) - position).normalized, (target - position).normalized)
                 - (_eyes[i].soundSource != null ? 1f : 0f)
                 - (_eyes[i].creatureRep != null ? 2f : 0f);
@@ -330,13 +451,114 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     private float SpinePointRadius(int index) => index < 2 ? _graphics.player.bodyChunks[index].rad : _graphics.tail[index - 2].StretchedRad;
 
+    private DaddyGraphics.DaddyDangleTube[] Danglers(int count)
+    {
+        DaddyGraphics.DaddyDangleTube[] danglers = new DaddyGraphics.DaddyDangleTube[count];
+        DaddyGraphics.DaddyDangleTube.Connection first = DangleConnection(Random.value < 0.5f);
+        DaddyGraphics.DaddyDangleTube.Connection second = DangleConnection(first.chunk != null);
+        bool changesFirst = Random.value < 0.5f;
+
+        for (int i = 0; i < count; ++i)
+        {
+            if (Random.value < 0.2f)
+            {
+                first = DangleConnection(Random.value < 0.5f);
+                second = DangleConnection(first.chunk != null);
+            }
+            else
+            {
+                if (changesFirst)
+                {
+                    first = DangleConnection(second.chunk != null || Random.value < 0.2f);
+                }
+                else
+                {
+                    second = DangleConnection(first.chunk != null || Random.value < 0.2f);
+                }
+
+                changesFirst = !changesFirst;
+            }
+
+            SetLegPos(first);
+            SetLegPos(second);
+            danglers[i] = new DaddyGraphics.DaddyDangleTube(_graphics, this, i, Random.Range(2, 25), 0, first, second);
+        }
+
+        return danglers;
+    }
+
+    private DaddyGraphics.DaddyDangleTube.Connection DangleConnection(bool otherIsBodyChunk)
+    {
+        return otherIsBodyChunk
+            ? new DaddyGraphics.DaddyDangleTube.Connection { daddyLeg = _tentacleGraphics[RotModule.MaxTentacles + Random.Range(0, RotModule.MaxTentacles)] }
+            : new DaddyGraphics.DaddyDangleTube.Connection { chunk = _graphics.player.bodyChunks[Random.Range(0, _graphics.player.bodyChunks.Length)] };
+    }
+
+    private static void SetLegPos(DaddyGraphics.DaddyDangleTube.Connection connection)
+    {
+        if (connection.daddyLeg != null)
+        {
+            connection.legPos = Mathf.Lerp(0.1f, Mathf.Min(0.7f, 20f / connection.daddyLeg.segments.Length), Mathf.Pow(Random.value, 1.2f));
+        }
+    }
+
+    private void LayOutBodyEyes()
+    {
+        int count = _eyePositions.Length - SmallEyeCount;
+        float mass = 12f;
+
+        for (int i = 0; i < count; ++i)
+        {
+            float order = (float)i / (count - 1);
+            float chunkMass = Mathf.Lerp(mass * 0.2f, mass * Mathf.Lerp(0.3f, 1f, order), Mathf.Pow(Random.value, 1f - order));
+
+            mass -= chunkMass;
+            _eyeRadii[SmallEyeCount + i] = chunkMass * 3.5f + 3.5f;
+            _eyePositions[SmallEyeCount + i] = Custom.RNV() * _eyeRadii[SmallEyeCount + i];
+        }
+
+        for (int pass = 0; pass < 5; ++pass)
+        {
+            for (int i = SmallEyeCount; i < _eyePositions.Length; ++i)
+            {
+                for (int j = SmallEyeCount; j < _eyePositions.Length; ++j)
+                {
+                    float spacing = (_eyeRadii[i] + _eyeRadii[j]) * 0.85f;
+                    float distance = Vector2.Distance(_eyePositions[i], _eyePositions[j]);
+
+                    if (i != j && distance < spacing)
+                    {
+                        _eyePositions[j] -= (_eyePositions[i] - _eyePositions[j]).normalized * (spacing - distance);
+                    }
+                }
+            }
+
+            for (int i = SmallEyeCount; i < _eyePositions.Length; ++i)
+            {
+                _eyePositions[i] *= 0.9f;
+            }
+        }
+
+        Vector2 center = Vector2.zero;
+
+        for (int i = SmallEyeCount; i < _eyePositions.Length; ++i)
+        {
+            center += _eyePositions[i] / count;
+        }
+
+        for (int i = SmallEyeCount; i < _eyePositions.Length; ++i)
+        {
+            _eyePositions[i] -= center;
+        }
+    }
+
     private void UseBothSides(RoomCamera.SpriteLeaser sLeaser)
     {
         FShader bothSidesCircle = RainWorld.TryGetRippleMaskedShaderVariant(-1, "JaggedCircle");
 
-        foreach (var tentacleGraphic in _tentacleGraphics)
+        foreach (var tube in _allTubes)
         {
-            for (int i = tentacleGraphic.firstSprite; i < tentacleGraphic.firstSprite + tentacleGraphic.sprites; ++i)
+            for (int i = tube.firstSprite; i < tube.firstSprite + tube.sprites; ++i)
             {
                 sLeaser.sprites[i].shader = BothSidesShader;
             }
@@ -391,7 +613,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
         _isEyeCamouflaging = IsCamouflaging;
 
-        for (int i = 0; i < EyeCount; ++i)
+        for (int i = 0; i < _eyes.Length; ++i)
         {
             DaddyGraphics.Eye eye = _eyes[i];
 
@@ -415,9 +637,14 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     private bool IsBehindBody(int index, float timeStacker)
     {
+        if (index >= SmallEyeCount)
+        {
+            return false;
+        }
+
         float side = Mathf.Abs(SideAt(_eyePositions[index].x, timeStacker));
         float radius = SpinePosition(_eyePositions[index].x, timeStacker).Radius;
-        float eyeRadius = _eyes[index].rad;
+        float eyeRadius = _eyeRadii[index];
 
         return side < 1f && !IsCamouflaging && side * Mathf.Abs(radius + 2f - eyeRadius) * _eyePositions[index].y + eyeRadius <= radius;
     }
@@ -504,21 +731,39 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         }
     }
 
+    private void DrawHangingParts(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
+    {
+        for (int i = _tentacleGraphics.Length; i < _allTubes.Length; ++i)
+        {
+            DaddyGraphics.DaddyTubeGraphic tube = _allTubes[i];
+
+            if (_module.IsTransformed)
+            {
+                tube.DrawSprite(sLeaser, rCam, timeStacker, camPos);
+            }
+
+            for (int j = tube.firstSprite; j < tube.firstSprite + tube.sprites; ++j)
+            {
+                sLeaser.sprites[j].isVisible = _module.IsTransformed;
+            }
+        }
+    }
+
     private void DrawEyes(RoomCamera.SpriteLeaser sLeaser, RoomCamera rCam, float timeStacker, Vector2 camPos)
     {
-        for (int i = 0; i < EyeCount; ++i)
+        for (int i = 0; i < _eyes.Length; ++i)
         {
             DaddyGraphics.Eye eye = _eyes[i];
-            bool isVisible = i < StageEyeCount;
+            bool isShown = IsShown(i);
 
-            if (isVisible)
+            if (isShown)
             {
                 eye.DrawSprite(sLeaser, rCam, timeStacker, camPos);
             }
 
             for (int j = eye.firstSprite; j < eye.firstSprite + eye.sprites; ++j)
             {
-                sLeaser.sprites[j].isVisible = isVisible;
+                sLeaser.sprites[j].isVisible = isShown;
             }
 
             if (!IsCamoMasked)
@@ -527,4 +772,8 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
             }
         }
     }
+
+    private bool IsShown(int index) => _module.IsTransformed ? index >= SmallEyeCount : index < StageEyeCount;
+
+    private (Vector2 Hips, Vector2 Head) Spine(float timeStacker) => (SpinePoint(1, timeStacker), SpinePoint(0, timeStacker));
 }

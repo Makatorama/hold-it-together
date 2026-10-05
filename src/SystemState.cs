@@ -1,10 +1,13 @@
 using System.Runtime.CompilerServices;
+using Random = UnityEngine.Random;
 
 namespace HoldItTogether;
 
 internal partial class SystemState
 {
-    private const int MaxStage = 3;
+    public const int MaxStage = 3;
+
+    public const int TransformedStage = MaxStage + 1;
 
     private static readonly ConditionalWeakTable<RainWorldGame, SystemState> _systemsOf = new();
 
@@ -13,6 +16,10 @@ internal partial class SystemState
     public bool IsCountingFood { get; set; }
 
     public int Stage { get; private set; } = 2;
+
+    public bool IsTransformed => Stage == TransformedStage;
+
+    public int Seed { get; } = Random.Range(0, int.MaxValue);
 
     private int SlugcatQuarters { get; set; }
 
@@ -27,7 +34,7 @@ internal partial class SystemState
         return stage switch
         {
             0 => Alter.Slugcat,
-            MaxStage => Alter.Rot,
+            >= MaxStage => Alter.Rot,
             _ => null
         };
     }

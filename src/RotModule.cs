@@ -8,7 +8,7 @@ namespace HoldItTogether;
 
 internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IHaveTentacleHealthState, PhysicalObject.IHaveAppendages
 {
-    private const int MaxTentacles = 9;
+    public const int MaxTentacles = 9;
 
     private const int RotSlot = 1;
 
@@ -20,11 +20,15 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private readonly RotAI _ai;
 
-    private readonly DaddyTentacle[] _tentacles;
+    private readonly DaddyTentacle[] _allTentacles;
 
-    private readonly float[] _tentacleHealth = [.. Enumerable.Repeat(1f, MaxTentacles)];
+    private readonly float[] _tentacleHealth = [.. Enumerable.Repeat(1f, MaxTentacles * 2)];
 
     private readonly Hallucination _hallucination;
+
+    private DaddyTentacle[] _tentacles = [];
+
+    private int _firstTentacle;
 
     private Room? _room;
 
@@ -46,16 +50,18 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         _body = body;
         _system = system;
         _ai = new RotAI(body);
-        _tentacles = new DaddyTentacle[MaxTentacles];
+        _allTentacles = new DaddyTentacle[MaxTentacles * 2];
         body.appendages = [];
 
-        float length = Mathf.Lerp(1440f, MaxTentacles * 192f, 0.5f) / MaxTentacles;
-
-        for (int i = 0; i < MaxTentacles; ++i)
+        for (int i = 0; i < _allTentacles.Length; ++i)
         {
-            _tentacles[i] = new DaddyTentacle(body, this, body.bodyChunks[i % body.bodyChunks.Length], length, i, RestDirection(i, MaxTentacles)) { neededForLocomotion = true };
-            body.appendages.Add(new PhysicalObject.Appendage(body, i, _tentacles[i].tChunks.Length + 1) { ownerApps = this });
+            float length = i < MaxTentacles ? Mathf.Lerp(1440f, MaxTentacles * 192f, 0.5f) : Mathf.Lerp(3000f, MaxTentacles * 400f, 0.5f);
+
+            _allTentacles[i] = new DaddyTentacle(body, this, body.bodyChunks[i % body.bodyChunks.Length], length / MaxTentacles, i, RestDirection(i % MaxTentacles, MaxTentacles)) { neededForLocomotion = true };
+            body.appendages.Add(new PhysicalObject.Appendage(body, i, _allTentacles[i].tChunks.Length + 1) { ownerApps = this });
         }
+
+        UseTentacleSet();
 
         _hallucination = new Hallucination(body, system);
 
@@ -64,9 +70,11 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public int GraphicsSeed { get; }
 
+    public int GameSeed => _system.Seed;
+
     public DaddyGraphics.IHaveRotGraphics RotGraphicsOwner => RotGraphics.Of(_body.graphicsModule)!;
 
-    public DaddyTentacle[] RotTentacles => _tentacles;
+    public DaddyTentacle[] RotTentacles => _allTentacles;
 
     public ArtificialIntelligence RotAI => _ai;
 
@@ -86,7 +94,11 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public int Stage => _system.Stage;
 
+    public bool IsTransformed => _system.IsTransformed;
+
     public bool IsTentacleWalking { get; private set; }
+
+    public float Squeeze => _squeeze;
 
     public bool CanGrabBatflies => HandsAlter != null;
 
@@ -110,7 +122,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public static Color RotColor(Room? room) => room?.world.region?.regionParams.corruptionEffectColor ?? new Color(0f, 0f, 1f);
 
-    public bool IsActiveTentacle(int number) => number < _activeTentacleCount;
+    public bool IsActiveTentacle(int number) => IsCurrentTentacle(number) && number - _firstTentacle < _activeTentacleCount;
 
     public void Update(bool eu)
     {
@@ -168,18 +180,18 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     public void Hit(PhysicalObject.Appendage.Pos pos, float damage, float stunBonus)
     {
         int index = pos.appendage.appIndex;
-        DaddyTentacle tentacle = _tentacles[index];
+        DaddyTentacle tentacle = _allTentacles[index];
 
         damage /= 2.2f;
         _tentacleHealth[index] -= damage;
         tentacle.stun = Math.Max(tentacle.stun, (int)(damage * 48f + stunBonus / 2f));
     }
 
-    public Vector2 AppendagePosition(int appendage, int segment) => segment == 0 ? _tentacles[appendage].connectedChunk.pos : _tentacles[appendage].tChunks[segment - 1].pos;
+    public Vector2 AppendagePosition(int appendage, int segment) => segment == 0 ? _allTentacles[appendage].connectedChunk.pos : _allTentacles[appendage].tChunks[segment - 1].pos;
 
     public void ApplyForceOnAppendage(PhysicalObject.Appendage.Pos pos, Vector2 momentum)
     {
-        DaddyTentacle tentacle = _tentacles[pos.appendage.appIndex];
+        DaddyTentacle tentacle = _allTentacles[pos.appendage.appIndex];
         Vector2 push = momentum / 0.04f;
 
         if (pos.prevSegment > 0)
@@ -201,6 +213,26 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
         tentacle.tChunks[pos.prevSegment].pos += nextPush;
         tentacle.tChunks[pos.prevSegment].vel += nextPush;
+    }
+
+    private bool IsCurrentTentacle(int number) => number >= _firstTentacle && number < _firstTentacle + MaxTentacles;
+
+    private void UseTentacleSet()
+    {
+        _firstTentacle = IsTransformed ? MaxTentacles : 0;
+        _tentacles = [.. _allTentacles.Skip(_firstTentacle).Take(MaxTentacles)];
+        _activeTentacleCount = TentacleCount(Stage);
+
+        for (int i = 0; i < _allTentacles.Length; ++i)
+        {
+            _body.appendages[i].canBeHit = IsActiveTentacle(i);
+        }
+
+        for (int i = 0; i < MaxTentacles; ++i)
+        {
+            _tentacles[i].tentacleDir = i < _activeTentacleCount ? RestDirection(i, _activeTentacleCount) : RestDirection(i, MaxTentacles);
+            _tentacles[i].Reset(_body.bodyChunks[1].pos);
+        }
     }
 
     private void UpdateMoveDirection()
@@ -228,9 +260,13 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         _room = room;
         _pastPositions.Clear();
 
+        foreach (var tentacle in _allTentacles)
+        {
+            tentacle.NewRoom(room);
+        }
+
         for (int i = 0; i < MaxTentacles; ++i)
         {
-            _tentacles[i].NewRoom(room);
             CancelMotion(i);
         }
 
@@ -265,7 +301,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
                     tentacle.tentacleDir = RestDirection(i, count);
                 }
 
-                _body.appendages[i].canBeHit = isActive;
+                _body.appendages[_firstTentacle + i].canBeHit = isActive;
             }
 
             _activeTentacleCount = count;
@@ -276,7 +312,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     {
         foreach (var stick in _body.abstractPhysicalObject.stuckObjects.ToList())
         {
-            if (stick is AbstractPhysicalObject.AbstractSpearAppendageStick spearStick && spearStick.LodgedIn == _body.abstractPhysicalObject && spearStick.appendage == index && spearStick.Spear.realizedObject is Weapon weapon)
+            if (stick is AbstractPhysicalObject.AbstractSpearAppendageStick spearStick && spearStick.LodgedIn == _body.abstractPhysicalObject && spearStick.appendage == _firstTentacle + index && spearStick.Spear.realizedObject is Weapon weapon)
             {
                 weapon.ChangeMode(Weapon.Mode.Free);
             }
@@ -287,7 +323,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     {
         for (int i = 0; i < MaxTentacles; ++i)
         {
-            _tentacleHealth[i] = Mathf.Min(1f, _tentacleHealth[i] + 0.0003f);
+            _tentacleHealth[_firstTentacle + i] = Mathf.Min(1f, _tentacleHealth[_firstTentacle + i] + 0.0003f);
 
             if (i >= _activeTentacleCount)
             {
@@ -335,7 +371,11 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private void UpdateEyes()
     {
-        if (_eyesClosed > 0)
+        if (IsTransformed && !_body.Consious)
+        {
+            _eyesClosed = Math.Max(_eyesClosed, 15);
+        }
+        else if (_eyesClosed > 0)
         {
             --_eyesClosed;
         }
