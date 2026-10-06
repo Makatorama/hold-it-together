@@ -61,7 +61,14 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
             body.appendages.Add(new PhysicalObject.Appendage(body, i, _allTentacles[i].tChunks.Length + 1) { ownerApps = this });
         }
 
-        UseTentacleSet();
+        if (IsTransformed)
+        {
+            SwitchToDaddyMode();
+        }
+        else
+        {
+            UseTentacleSet();
+        }
 
         _hallucination = new Hallucination(body, system);
 
@@ -129,6 +136,18 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         if (HandsAlter == null)
         {
             _body.dontEatExternalFoodSourceCounter = Math.Max(_body.dontEatExternalFoodSourceCounter, 1);
+        }
+
+        if (IsTransformed && !_body.dead)
+        {
+            _body.airInLungs = 1f;
+            _body.lungsExhausted = false;
+            _body.immuneToFallDamage = Math.Max(_body.immuneToFallDamage, 2);
+
+            if (_system.Health < 0f && Random.value < -_system.Health && Random.value < 0.025f)
+            {
+                _body.Die();
+            }
         }
 
         if (_tentacleGrasps.Any(grasp => grasp?.grabbed is VultureMask { maskGfx.ScavKing: true }))

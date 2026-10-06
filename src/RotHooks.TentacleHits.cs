@@ -52,6 +52,14 @@ internal static partial class RotHooks
             damage = 0f;
             stunBonus = 0f;
         }
+        else if (!body.dead && module.IsTransformed && self.RippleViolenceCheck(source))
+        {
+            orig(self, source, directionAndMomentum, hitChunk, hitAppendage, type, damage, module.ScaledStunBonus(damage, stunBonus));
+
+            module.Violence(type, damage);
+
+            return;
+        }
 
         orig(self, source, directionAndMomentum, hitChunk, hitAppendage, type, damage, stunBonus);
     }

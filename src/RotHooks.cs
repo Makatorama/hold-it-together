@@ -53,6 +53,12 @@ internal static partial class RotHooks
         IL.Spear.HitSomething += IL_Spear_HitSomething;
         IL.MoreSlugcats.LillyPuck.HitSomething += IL_LillyPuck_HitSomething;
         IL.MoreSlugcats.SingularityBomb.HitSomething += IL_SingularityBomb_HitSomething;
+
+        On.CreatureTemplate.CreatureRelationship_CreatureTemplate += On_CreatureTemplate_CreatureRelationship;
+        On.RelationshipTracker.SortCreatureIntoModule += On_RelationshipTracker_SortCreatureIntoModule;
+        On.RelationshipTracker.DynamicRelationship.Update += On_DynamicRelationship_Update;
+        On.LocustSystem.SwarmScore_CreatureTemplate_bool += On_LocustSystem_SwarmScore;
+        On.LocustSystem.CanKill += On_LocustSystem_CanKill;
     }
 
     public static void Undo()
@@ -100,6 +106,12 @@ internal static partial class RotHooks
         IL.Spear.HitSomething -= IL_Spear_HitSomething;
         IL.MoreSlugcats.LillyPuck.HitSomething -= IL_LillyPuck_HitSomething;
         IL.MoreSlugcats.SingularityBomb.HitSomething -= IL_SingularityBomb_HitSomething;
+
+        On.CreatureTemplate.CreatureRelationship_CreatureTemplate -= On_CreatureTemplate_CreatureRelationship;
+        On.RelationshipTracker.SortCreatureIntoModule -= On_RelationshipTracker_SortCreatureIntoModule;
+        On.RelationshipTracker.DynamicRelationship.Update -= On_DynamicRelationship_Update;
+        On.LocustSystem.SwarmScore_CreatureTemplate_bool -= On_LocustSystem_SwarmScore;
+        On.LocustSystem.CanKill -= On_LocustSystem_CanKill;
     }
 
     private static void On_Creature_HeardNoise(On.Creature.orig_HeardNoise orig, Creature self, InGameNoise noise)

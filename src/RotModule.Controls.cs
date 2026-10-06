@@ -163,13 +163,10 @@ internal partial class RotModule
         return physicalObject != _body
             && !physicalObject.slatedForDeletetion
             && IsOnBodyLayer(physicalObject)
-            && physicalObject is not PlayerCarryableItem { forbiddenToPlayer: > 0 }
-            && _body.Grabability(physicalObject) != Player.ObjectGrabability.CantGrab
             && !IsProtected(physicalObject)
-            && !(physicalObject is Spear spear && spear.mode == Weapon.Mode.OnBack)
+            && (IsTransformed ? physicalObject is KarmaFlower || IsDaddyPrey(physicalObject) : IsSlugcatGrabbable(physicalObject))
             && physicalObject != _body.onBack
             && physicalObject is not Player { onBack: not null }
-            && !(physicalObject is Weapon weapon && weapon.mode == Weapon.Mode.Thrown)
             && (physicalObject is not Creature creature || (!creature.inShortcut && creature.CanBeGrabbed(_body)))
             && !IsHeldOrReached(physicalObject);
     }
@@ -179,6 +176,20 @@ internal partial class RotModule
     private static bool IsProtected(PhysicalObject physicalObject) => ModManager.CoopAvailable && !Custom.rainWorld.options.friendlySteal && physicalObject.grabbedBy.Any(grasp => grasp?.grabber is Player);
 
     private bool IsOnBodyLayer(PhysicalObject physicalObject) => physicalObject.abstractPhysicalObject.IsSameRippleLayer(_body.abstractCreature.rippleLayer) || _body.abstractCreature.rippleBothSides;
+
+    private bool IsSlugcatGrabbable(PhysicalObject physicalObject)
+    {
+        return physicalObject is not PlayerCarryableItem { forbiddenToPlayer: > 0 }
+            && _body.Grabability(physicalObject) != Player.ObjectGrabability.CantGrab
+            && !(physicalObject is Spear spear && spear.mode == Weapon.Mode.OnBack)
+            && !(physicalObject is Weapon weapon && weapon.mode == Weapon.Mode.Thrown);
+    }
+
+    private static bool IsDaddyPrey(PhysicalObject physicalObject)
+    {
+        return physicalObject is Creature { abstractCreature.tentacleImmune: false, newToRoomInvinsibility: < 1 } creature
+            && StaticWorld.GetCreatureTemplate(CreatureTemplate.Type.DaddyLongLegs).CreatureRelationship(creature).type == CreatureTemplate.Relationship.Type.Eats;
+    }
 
     private static BodyChunk NearestChunk(PhysicalObject physicalObject, Vector2 position)
     {
