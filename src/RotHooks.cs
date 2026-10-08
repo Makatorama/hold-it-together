@@ -54,6 +54,9 @@ internal static partial class RotHooks
         IL.MoreSlugcats.LillyPuck.HitSomething += IL_LillyPuck_HitSomething;
         IL.MoreSlugcats.SingularityBomb.HitSomething += IL_SingularityBomb_HitSomething;
 
+        On.Player.Die += On_Player_Die;
+        On.RainWorldGame.GameOver += On_RainWorldGame_GameOver;
+        On.RainWorldGame.Update += On_RainWorldGame_Update;
         On.CreatureTemplate.CreatureRelationship_CreatureTemplate += On_CreatureTemplate_CreatureRelationship;
         On.RelationshipTracker.SortCreatureIntoModule += On_RelationshipTracker_SortCreatureIntoModule;
         On.RelationshipTracker.DynamicRelationship.Update += On_DynamicRelationship_Update;
@@ -107,6 +110,9 @@ internal static partial class RotHooks
         IL.MoreSlugcats.LillyPuck.HitSomething -= IL_LillyPuck_HitSomething;
         IL.MoreSlugcats.SingularityBomb.HitSomething -= IL_SingularityBomb_HitSomething;
 
+        On.Player.Die -= On_Player_Die;
+        On.RainWorldGame.GameOver -= On_RainWorldGame_GameOver;
+        On.RainWorldGame.Update -= On_RainWorldGame_Update;
         On.CreatureTemplate.CreatureRelationship_CreatureTemplate -= On_CreatureTemplate_CreatureRelationship;
         On.RelationshipTracker.SortCreatureIntoModule -= On_RelationshipTracker_SortCreatureIntoModule;
         On.RelationshipTracker.DynamicRelationship.Update -= On_DynamicRelationship_Update;

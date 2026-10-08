@@ -363,7 +363,11 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private void UpdateSqueeze()
     {
-        if (_body.enteringShortCut != null || _body.bodyMode == Player.BodyModeIndex.CorridorClimb)
+        if (_system.IsTransforming)
+        {
+            _squeeze = Mathf.Max(_squeeze, _system.TransformingProgress);
+        }
+        else if (_body.enteringShortCut != null || _body.bodyMode == Player.BodyModeIndex.CorridorClimb)
         {
             _squeeze = Mathf.Min(1f, _squeeze + 0.15f);
         }
