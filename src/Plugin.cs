@@ -24,11 +24,13 @@ public class Plugin : BaseUnityPlugin
     {
         RotHooks.Apply();
         FoodHooks.Apply();
+        ViewHooks.Apply();
     }
 
     private void OnDisable()
     {
         RotHooks.Undo();
         FoodHooks.Undo();
+        ViewHooks.Undo();
     }
 }

@@ -28,7 +28,7 @@ internal partial class RotModule
 
     public void UpdateStandStillOnMap()
     {
-        _body.standStillOnMapButton = CurrentFronter != Alter.Rot;
+        _body.standStillOnMapButton = CurrentFronter != Alter.Rot && !IsTransformed;
     }
 
     public void ReadInput()
@@ -53,7 +53,7 @@ internal partial class RotModule
             : _system.SwitchedFronter == Alter.Slugcat ? _slugcatInput
             : RWInput.PlayerInput(RotSlot);
 
-        if (HasInput && CurrentFronter == Alter.Rot)
+        if (HasInput && CurrentFronter == Alter.Rot && !IsTransformed)
         {
             _body.mapInput = _rotInput[0];
 
@@ -80,6 +80,17 @@ internal partial class RotModule
             {
                 _body.input[0] = WithDirection(_slugcatInput, _steering);
             }
+        }
+
+        if (!ModManager.MSC && _body.showKarmaFoodRainTime > 0)
+        {
+            --_body.showKarmaFoodRainTime;
+        }
+
+        if (IsTransformed && _body.input[0].mp)
+        {
+            _body.input[0].mp = false;
+            _body.showKarmaFoodRainTime = Math.Max(_body.showKarmaFoodRainTime, 2);
         }
     }
 

@@ -75,6 +75,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         Random.state = state;
     }
 
+    public Player Body => _body;
+
     public int GraphicsSeed { get; }
 
     public int GameSeed => _system.Seed;
