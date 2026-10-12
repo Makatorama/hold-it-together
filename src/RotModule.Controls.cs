@@ -163,6 +163,7 @@ internal partial class RotModule
         return physicalObject != _body
             && !physicalObject.slatedForDeletetion
             && IsOnBodyLayer(physicalObject)
+            && RotView.CanSense(physicalObject)
             && !IsProtected(physicalObject)
             && (IsTransformed ? physicalObject is KarmaFlower || IsDaddyPrey(physicalObject) : IsSlugcatGrabbable(physicalObject))
             && physicalObject != _body.onBack

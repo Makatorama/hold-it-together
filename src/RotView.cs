@@ -23,6 +23,8 @@ internal partial class RotView : HudPart
         _camera = camera;
         _shade = CreateShade(out _gridPositions);
         _lines = CreateLines();
+
+        hud.fContainers[0].AddChild(Lifted);
     }
 
     private bool IsShown => _level > 0f && _camera.room != null;
@@ -45,6 +47,21 @@ internal partial class RotView : HudPart
 
             return Mathf.Sqrt(stage) / 2f;
         }
+    }
+
+    public static RotView? Of(RoomCamera camera) => camera.hud == null ? null : Of(camera.hud);
+
+    public static RotView? Of(HUD.HUD hud)
+    {
+        foreach (var part in hud.parts)
+        {
+            if (part is RotView view)
+            {
+                return view;
+            }
+        }
+
+        return null;
     }
 
     public override void Update()
@@ -82,6 +99,8 @@ internal partial class RotView : HudPart
         {
             line.RemoveFromContainer();
         }
+
+        Lifted.RemoveFromContainer();
 
         foreach (var entrance in _entrances)
         {

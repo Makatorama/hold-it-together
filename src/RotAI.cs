@@ -88,7 +88,10 @@ internal class RotAI : ArtificialIntelligence, IAINoiseReaction
             room.AddObject(new DaddyBubble(eye, direction * 12f / (i * 0.2f + 1f), 1f, Random.value, 0f));
         }
 
-        room.AddObject(new DaddyRipple(eye, noise.pos, default, intensity, RotModule.RotColor(room)));
+        Color color = RotModule.RotColor(room);
+
+        room.AddObject(new DaddyRipple(eye, noise.pos, default, intensity, color));
+        room.AddObject(new DaddyRipple(new NoiseSource(noise.pos, color), position, default, intensity, color));
         room.PlaySound(SoundID.Daddy_React_To_Noise, position, _body.abstractPhysicalObject);
 
         _reactionSoundDelay = Math.Max(_reactionSoundDelay, Random.Range(10, 40));

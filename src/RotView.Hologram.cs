@@ -146,6 +146,7 @@ internal partial class RotView
         FSprite icon = new(element) { shader = _camera.game.rainWorld.Shaders["Hologram"] };
 
         hud.fContainers[0].AddChild(icon);
+        icon.MoveBehindOtherNode(Lifted);
 
         return icon;
     }

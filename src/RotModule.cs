@@ -176,6 +176,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         UpdateEyes();
         UpdateMeal(eu);
         Walk();
+        UpdateRevealed(room);
 
         _hallucination.Update();
     }
