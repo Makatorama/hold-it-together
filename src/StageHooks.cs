@@ -16,6 +16,18 @@ internal static class StageHooks
     {
         if (self.manager.upcomingProcess == null && SystemState.Of(self) is { } system)
         {
+            system.FitQuarters(SystemState.QuartersOf((PlayerState)self.Players[0].state));
+
+            if (!fromWarpPoint && !self.GetStorySession.saveState.sessionEndingFromSpinningTopEncounter)
+            {
+                if (self.Players[0].realizedCreature is Player { dead: false } body)
+                {
+                    system.AddFood(Alter.Slugcat, (body.FoodInRoom(body.room, false) - body.FoodInStomach) * 4);
+                }
+
+                system.Settle(self, malnourished);
+            }
+
             system.Save(self.GetStorySession.saveState);
         }
 

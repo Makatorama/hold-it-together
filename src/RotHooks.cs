@@ -51,7 +51,9 @@ internal static partial class RotHooks
         On.Creature.Violence += On_Creature_Violence;
         IL.Weapon.Update += IL_Weapon_Update;
         IL.Spear.HitSomething += IL_Spear_HitSomething;
+        On.Spear.RecreateSticksFromAbstract += On_Spear_RecreateSticksFromAbstract;
         IL.MoreSlugcats.LillyPuck.HitSomething += IL_LillyPuck_HitSomething;
+        On.MoreSlugcats.LillyPuck.RecreateSticksFromAbstract += On_LillyPuck_RecreateSticksFromAbstract;
         IL.MoreSlugcats.SingularityBomb.HitSomething += IL_SingularityBomb_HitSomething;
 
         On.Player.Die += On_Player_Die;
@@ -107,7 +109,9 @@ internal static partial class RotHooks
         On.Creature.Violence -= On_Creature_Violence;
         IL.Weapon.Update -= IL_Weapon_Update;
         IL.Spear.HitSomething -= IL_Spear_HitSomething;
+        On.Spear.RecreateSticksFromAbstract -= On_Spear_RecreateSticksFromAbstract;
         IL.MoreSlugcats.LillyPuck.HitSomething -= IL_LillyPuck_HitSomething;
+        On.MoreSlugcats.LillyPuck.RecreateSticksFromAbstract -= On_LillyPuck_RecreateSticksFromAbstract;
         IL.MoreSlugcats.SingularityBomb.HitSomething -= IL_SingularityBomb_HitSomething;
 
         On.Player.Die -= On_Player_Die;

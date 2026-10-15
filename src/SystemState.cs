@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace HoldItTogether;
@@ -45,6 +46,8 @@ internal partial class SystemState
 
     public static bool IsSlugcatSide(int stage) => stage * 2 < MaxStage;
 
+    public static int QuartersOf(PlayerState state) => state.foodInStomach * 4 + state.quarterFoodPoints;
+
     public void AddFood(Alter alter, int quarters)
     {
         if (alter == Alter.Slugcat)
@@ -54,6 +57,21 @@ internal partial class SystemState
         else
         {
             RotQuarters += quarters;
+        }
+    }
+
+    public void FitQuarters(int quarters)
+    {
+        int total = SlugcatQuarters + RotQuarters;
+
+        if (total > quarters)
+        {
+            RotQuarters = Mathf.RoundToInt((float)RotQuarters * quarters / total);
+            SlugcatQuarters = quarters - RotQuarters;
+        }
+        else
+        {
+            SlugcatQuarters += quarters - total;
         }
     }
 }

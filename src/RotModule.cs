@@ -28,6 +28,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private DaddyTentacle[] _tentacles = [];
 
+    private int _activeTentacleCount;
+
     private int _firstTentacle;
 
     private Room? _room;
@@ -35,8 +37,6 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     private Vector2 _moveDirection = Vector2.down;
 
     private float _squeeze;
-
-    private int _activeTentacleCount = MaxTentacles;
 
     private int _eyesClosed;
 
@@ -103,6 +103,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public int Stage => _system.Stage;
 
+    public bool IsRotLeading => StageFronter == Alter.Rot;
+
     public bool IsTransformed => _system.IsTransformed;
 
     public bool IsTentacleWalking { get; private set; }
@@ -115,7 +117,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private Alter? CurrentFronter => _system.SwitchedFronter ?? StageFronter;
 
-    private Alter? HandsAlter => StageFronter == Alter.Rot ? null : _system.SwitchedFronter ?? Alter.Slugcat;
+    private Alter? HandsAlter => IsRotLeading ? null : _system.SwitchedFronter ?? Alter.Slugcat;
 
     public static void Attach(Player player)
     {

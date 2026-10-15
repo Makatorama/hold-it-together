@@ -1,5 +1,6 @@
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
+using MoreSlugcats;
 using UnityEngine;
 
 namespace HoldItTogether;
@@ -101,7 +102,21 @@ internal static partial class RotHooks
         }
     }
 
+    private static void On_Spear_RecreateSticksFromAbstract(On.Spear.orig_RecreateSticksFromAbstract orig, Spear self)
+    {
+        orig(self);
+
+        DropFromInactiveTentacle(self, self.stuckInAppendage);
+    }
+
     private static void IL_LillyPuck_HitSomething(ILContext il) => SkipPermanentDamage(new ILCursor(il));
+
+    private static void On_LillyPuck_RecreateSticksFromAbstract(On.MoreSlugcats.LillyPuck.orig_RecreateSticksFromAbstract orig, LillyPuck self)
+    {
+        orig(self);
+
+        DropFromInactiveTentacle(self, self.stuckInAppendage);
+    }
 
     private static void IL_SingularityBomb_HitSomething(ILContext il)
     {
@@ -157,4 +172,12 @@ internal static partial class RotHooks
     }
 
     private static bool IsRotHit(SharedPhysics.CollisionResult result) => result.onAppendagePos?.appendage.ownerApps is RotModule;
+
+    private static void DropFromInactiveTentacle(Weapon weapon, PhysicalObject.Appendage.Pos? stuckInAppendage)
+    {
+        if (stuckInAppendage?.appendage is { ownerApps: RotModule module } appendage && !module.IsActiveTentacle(appendage.appIndex))
+        {
+            weapon.ChangeMode(Weapon.Mode.Free);
+        }
+    }
 }

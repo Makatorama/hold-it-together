@@ -72,7 +72,7 @@ internal partial class RotModule
             {
                 _body.input[0] = _rotInput[0];
             }
-            else if (StageFronter == Alter.Rot)
+            else if (IsRotLeading)
             {
                 _body.input[0] = LegInput();
             }
@@ -96,7 +96,7 @@ internal partial class RotModule
 
     public void KeepOffClimbables()
     {
-        if (StageFronter != Alter.Rot)
+        if (!IsRotLeading)
         {
             return;
         }
@@ -121,7 +121,7 @@ internal partial class RotModule
     {
         Vector2 direction = HeldDirectionOf(SystemState.IsSlugcatSide(Stage) ? _slugcatInput : _rotInput[0]);
 
-        IsTentacleWalking = HasInput && _activeTentacleCount > 0 && !_body.monkAscension && (StageFronter == Alter.Rot || _rotInput[0].jmp);
+        IsTentacleWalking = HasInput && _activeTentacleCount > 0 && !_body.monkAscension && (IsRotLeading || _rotInput[0].jmp);
         _steering = IsTentacleWalking ? Vector2.ClampMagnitude(direction, 1f) : Vector2.zero;
     }
 
