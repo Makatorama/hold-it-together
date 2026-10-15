@@ -9,13 +9,15 @@ internal partial class SystemState
 
     public const int TransformedStage = MaxStage + 1;
 
+    private const int StartStage = 2;
+
     private static readonly ConditionalWeakTable<RainWorldGame, SystemState> _systemsOf = new();
 
     public Alter EatingAlter { get; set; }
 
     public bool IsCountingFood { get; set; }
 
-    public int Stage { get; private set; } = 2;
+    public int Stage { get; private set; } = StartStage;
 
     public bool IsTransformed => Stage == TransformedStage;
 
@@ -25,7 +27,7 @@ internal partial class SystemState
 
     private int RotQuarters { get; set; }
 
-    public static SystemState Attach(RainWorldGame game) => _systemsOf.GetValue(game, _ => new SystemState());
+    public static SystemState Attach(RainWorldGame game) => _systemsOf.GetValue(game, Load);
 
     public static SystemState? Of(RainWorldGame game) => _systemsOf.TryGetValue(game, out SystemState system) ? system : null;
 
