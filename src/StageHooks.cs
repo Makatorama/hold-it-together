@@ -1,15 +1,27 @@
 namespace HoldItTogether;
 
-internal static class StageHooks
+internal static partial class StageHooks
 {
     public static void Apply()
     {
         On.RainWorldGame.Win += On_RainWorldGame_Win;
+
+        On.HUD.HUD.InitSinglePlayerHud += On_HUD_InitSinglePlayerHud;
+        On.HUD.KarmaMeter.Update += On_KarmaMeter_Update;
+        On.HUD.TextPrompt.LowerBorderHeight += On_TextPrompt_LowerBorderHeight;
+        IL.HUD.RainMeter.Update += WidenKarmaRadius;
+        IL.HUD.FoodMeter.GameUpdate += WidenKarmaRadius;
     }
 
     public static void Undo()
     {
         On.RainWorldGame.Win -= On_RainWorldGame_Win;
+
+        On.HUD.HUD.InitSinglePlayerHud -= On_HUD_InitSinglePlayerHud;
+        On.HUD.KarmaMeter.Update -= On_KarmaMeter_Update;
+        On.HUD.TextPrompt.LowerBorderHeight -= On_TextPrompt_LowerBorderHeight;
+        IL.HUD.RainMeter.Update -= WidenKarmaRadius;
+        IL.HUD.FoodMeter.GameUpdate -= WidenKarmaRadius;
     }
 
     private static void On_RainWorldGame_Win(On.RainWorldGame.orig_Win orig, RainWorldGame self, bool malnourished, bool fromWarpPoint)
