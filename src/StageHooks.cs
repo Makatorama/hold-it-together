@@ -45,7 +45,12 @@ internal static partial class StageHooks
                     system.AddFood(Alter.Slugcat, (body.FoodInRoom(body.room, false) - body.FoodInStomach) * 4);
                 }
 
-                system.Settle(self, malnourished);
+                if (!system.TrySettle(self, malnourished))
+                {
+                    self.GoToDeathScreen();
+
+                    return;
+                }
             }
 
             system.Save(self.GetStorySession.saveState);
