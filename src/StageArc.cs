@@ -24,6 +24,8 @@ internal abstract class StageArc(HUD.HUD hud) : HudPart(hud)
 
     private float _sway;
 
+    private float _pulse;
+
     private float[]? _fills;
 
     public static float TiltOf(float margin) => margin * DotAngle / 4f;
@@ -63,6 +65,11 @@ internal abstract class StageArc(HUD.HUD hud) : HudPart(hud)
         _sway = 1f;
     }
 
+    protected void Pulse()
+    {
+        _pulse = 1f;
+    }
+
     protected void Place(Vector2 center, float radius, int stage, float tilt, float fade, bool isHollow)
     {
         if (_fills == null)
@@ -73,6 +80,7 @@ internal abstract class StageArc(HUD.HUD hud) : HudPart(hud)
 
         _tilt = Mathf.Lerp(_tilt, tilt, 0.08f);
         _sway = Mathf.Lerp(_sway, 0f, 0.1f);
+        _pulse = Mathf.Lerp(_pulse, 0f, 0.1f);
 
         float filled = 0f;
 
@@ -95,7 +103,7 @@ internal abstract class StageArc(HUD.HUD hud) : HudPart(hud)
             dot.Update();
             dot.visible = true;
             dot.fade = fade;
-            dot.pos = center + Custom.DegToVec(angle) * (radius + ring);
+            dot.pos = center + Custom.DegToVec(angle) * (radius + ring + _pulse * 4f);
             dot.rad = (isHollow ? 3f : ring + 2f) * size;
 
             if (!isHollow && ring == 0f)

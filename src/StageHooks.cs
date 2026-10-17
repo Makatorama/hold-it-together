@@ -11,6 +11,10 @@ internal static partial class StageHooks
         On.HUD.TextPrompt.LowerBorderHeight += On_TextPrompt_LowerBorderHeight;
         IL.HUD.RainMeter.Update += WidenKarmaRadius;
         IL.HUD.FoodMeter.GameUpdate += WidenKarmaRadius;
+
+        On.Menu.KarmaLadderScreen.GetDataFromGame += On_KarmaLadderScreen_GetDataFromGame;
+        On.Menu.SleepAndDeathScreen.FoodCountDownDone += On_SleepAndDeathScreen_FoodCountDownDone;
+        On.Menu.SlugcatSelectMenu.SlugcatPageContinue.ctor += On_SlugcatPageContinue_ctor;
     }
 
     public static void Undo()
@@ -22,6 +26,10 @@ internal static partial class StageHooks
         On.HUD.TextPrompt.LowerBorderHeight -= On_TextPrompt_LowerBorderHeight;
         IL.HUD.RainMeter.Update -= WidenKarmaRadius;
         IL.HUD.FoodMeter.GameUpdate -= WidenKarmaRadius;
+
+        On.Menu.KarmaLadderScreen.GetDataFromGame -= On_KarmaLadderScreen_GetDataFromGame;
+        On.Menu.SleepAndDeathScreen.FoodCountDownDone -= On_SleepAndDeathScreen_FoodCountDownDone;
+        On.Menu.SlugcatSelectMenu.SlugcatPageContinue.ctor -= On_SlugcatPageContinue_ctor;
     }
 
     private static void On_RainWorldGame_Win(On.RainWorldGame.orig_Win orig, RainWorldGame self, bool malnourished, bool fromWarpPoint)
