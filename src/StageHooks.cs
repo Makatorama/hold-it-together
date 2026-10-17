@@ -5,6 +5,8 @@ internal static partial class StageHooks
     public static void Apply()
     {
         On.RainWorldGame.Win += On_RainWorldGame_Win;
+        On.PlayerProgression.SaveWorldStateAndProgression += On_PlayerProgression_SaveWorldStateAndProgression;
+        On.SaveState.LoadGame += On_SaveState_LoadGame;
 
         On.HUD.HUD.InitSinglePlayerHud += On_HUD_InitSinglePlayerHud;
         On.HUD.KarmaMeter.Update += On_KarmaMeter_Update;
@@ -13,6 +15,7 @@ internal static partial class StageHooks
         IL.HUD.FoodMeter.GameUpdate += WidenKarmaRadius;
 
         On.Menu.KarmaLadderScreen.GetDataFromGame += On_KarmaLadderScreen_GetDataFromGame;
+        On.Menu.SleepAndDeathScreen.GetDataFromGame += On_SleepAndDeathScreen_GetDataFromGame;
         On.Menu.SleepAndDeathScreen.FoodCountDownDone += On_SleepAndDeathScreen_FoodCountDownDone;
         On.Menu.SlugcatSelectMenu.SlugcatPageContinue.ctor += On_SlugcatPageContinue_ctor;
     }
@@ -20,6 +23,8 @@ internal static partial class StageHooks
     public static void Undo()
     {
         On.RainWorldGame.Win -= On_RainWorldGame_Win;
+        On.PlayerProgression.SaveWorldStateAndProgression -= On_PlayerProgression_SaveWorldStateAndProgression;
+        On.SaveState.LoadGame -= On_SaveState_LoadGame;
 
         On.HUD.HUD.InitSinglePlayerHud -= On_HUD_InitSinglePlayerHud;
         On.HUD.KarmaMeter.Update -= On_KarmaMeter_Update;
@@ -28,6 +33,7 @@ internal static partial class StageHooks
         IL.HUD.FoodMeter.GameUpdate -= WidenKarmaRadius;
 
         On.Menu.KarmaLadderScreen.GetDataFromGame -= On_KarmaLadderScreen_GetDataFromGame;
+        On.Menu.SleepAndDeathScreen.GetDataFromGame -= On_SleepAndDeathScreen_GetDataFromGame;
         On.Menu.SleepAndDeathScreen.FoodCountDownDone -= On_SleepAndDeathScreen_FoodCountDownDone;
         On.Menu.SlugcatSelectMenu.SlugcatPageContinue.ctor -= On_SlugcatPageContinue_ctor;
     }
@@ -57,5 +63,24 @@ internal static partial class StageHooks
         }
 
         orig(self, malnourished, fromWarpPoint);
+    }
+
+    private static bool On_PlayerProgression_SaveWorldStateAndProgression(On.PlayerProgression.orig_SaveWorldStateAndProgression orig, PlayerProgression self, bool malnourished)
+    {
+        bool hasRot = self.rainWorld.processManager.currentMainLoop is RainWorldGame game && SystemState.Of(game) != null;
+
+        if (hasRot && self.currentSaveState is { } saveState)
+        {
+            SystemState.SaveStarved(saveState, malnourished);
+        }
+
+        return orig(self, malnourished && !hasRot);
+    }
+
+    private static void On_SaveState_LoadGame(On.SaveState.orig_LoadGame orig, SaveState self, string str, RainWorldGame game)
+    {
+        orig(self, str, game);
+
+        SystemState.LoadStarved(self);
     }
 }

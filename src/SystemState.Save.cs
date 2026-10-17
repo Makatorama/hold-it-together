@@ -7,6 +7,8 @@ internal partial class SystemState
 {
     private const string SaveKey = "HOLDITTOGETHER<svB>";
 
+    private const string StarvedKey = "HOLDITTOGETHERSTARVED<svB>1";
+
     public static SystemState? FromSave(SaveState saveState) => FromSave(EntryOf(saveState), saveState.food);
 
     public static SystemState? FromSave(string saveText, int food)
@@ -44,6 +46,34 @@ internal partial class SystemState
         }
 
         return new(null, null);
+    }
+
+    public static void SaveStarved(SaveState saveState, bool malnourished)
+    {
+        saveState.unrecognizedSaveStrings.Remove(StarvedKey);
+
+        if (malnourished)
+        {
+            saveState.unrecognizedSaveStrings.Add(StarvedKey);
+        }
+    }
+
+    public static void LoadStarved(SaveState saveState)
+    {
+        if (saveState.unrecognizedSaveStrings.Contains(StarvedKey))
+        {
+            saveState.malnourished = true;
+        }
+    }
+
+    public static bool IsStarved(SavedGame savedGame)
+    {
+        return savedGame switch
+        {
+            { State: { } saveState } => saveState.malnourished,
+            { Line: { } line } => line.Contains(StarvedKey),
+            _ => false
+        };
     }
 
     public void Save(SaveState saveState)

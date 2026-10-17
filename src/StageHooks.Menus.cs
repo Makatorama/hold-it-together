@@ -24,6 +24,17 @@ internal static partial class StageHooks
         self.hud.AddPart(new LadderStageArc(self.hud, self.karmaLadder, from.Stage, StageArc.TiltOf(from.Margin), system.Stage, StageArc.TiltOf(margin)));
     }
 
+    private static void On_SleepAndDeathScreen_GetDataFromGame(On.Menu.SleepAndDeathScreen.orig_GetDataFromGame orig, SleepAndDeathScreen self, KarmaLadderScreen.SleepDeathScreenDataPackage package)
+    {
+        orig(self, package);
+
+        if (self.starvedLabel != null && SystemState.FromSave(package.saveState) != null)
+        {
+            self.starvedLabel.RemoveSprites();
+            self.pages[0].RemoveSubObject(self.starvedLabel);
+        }
+    }
+
     private static void On_SleepAndDeathScreen_FoodCountDownDone(On.Menu.SleepAndDeathScreen.orig_FoodCountDownDone orig, SleepAndDeathScreen self)
     {
         orig(self);
@@ -40,6 +51,12 @@ internal static partial class StageHooks
         if (SystemState.FromSave(savedGame, self.saveGameData.food) is { } system)
         {
             self.hud.AddPart(new SelectStageArc(self.hud, self, system.Stage, StageArc.TiltOf(system.MarginOf(slugcatNumber))));
+        }
+
+        if (SystemState.IsStarved(savedGame) && self.hud.foodMeter is { } food)
+        {
+            food.survivalLimit = food.maxFood;
+            food.MoveSurvivalLimit(food.maxFood, false);
         }
     }
 }
