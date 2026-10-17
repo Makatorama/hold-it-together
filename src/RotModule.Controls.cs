@@ -26,7 +26,7 @@ internal partial class RotModule
 
     public Creature.Grasp?[] TentacleGrasps => _tentacleGrasps;
 
-    private int ThrowingSkill => SystemState.IsCoFronting(Stage) ? _body.slugcatStats.throwingSkill : 0;
+    private int ThrowingSkill => BodyStats.IsWeakAt(Stage) ? 0 : _body.slugcatStats.throwingSkill;
 
     public static bool IsTentacleGrasp(Creature.Grasp grasp) => grasp.graspUsed >= grasp.grabber.grasps.Length;
 
