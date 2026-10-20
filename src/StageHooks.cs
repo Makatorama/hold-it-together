@@ -53,7 +53,14 @@ internal static partial class StageHooks
 
                 if (!system.TrySettle(self, malnourished))
                 {
-                    self.GoToDeathScreen();
+                    if (SystemState.HasPermanentDeath(self))
+                    {
+                        SystemState.End(self);
+                    }
+                    else
+                    {
+                        self.GoToDeathScreen();
+                    }
 
                     return;
                 }

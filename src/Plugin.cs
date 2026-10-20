@@ -26,6 +26,7 @@ public class Plugin : BaseUnityPlugin
         FoodHooks.Apply();
         ViewHooks.Apply();
         StageHooks.Apply();
+        EndingHooks.Apply();
     }
 
     private void OnDisable()
@@ -34,5 +35,6 @@ public class Plugin : BaseUnityPlugin
         FoodHooks.Undo();
         ViewHooks.Undo();
         StageHooks.Undo();
+        EndingHooks.Undo();
     }
 }

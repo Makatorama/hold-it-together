@@ -137,6 +137,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public void Update(bool eu)
     {
+        _system.IsMalnourished = _body.Malnourished;
+
         if (HandsAlter == null)
         {
             _body.dontEatExternalFoodSourceCounter = Math.Max(_body.dontEatExternalFoodSourceCounter, 1);

@@ -21,7 +21,7 @@ internal static partial class StageHooks
             from = sleep;
         }
 
-        self.hud.AddPart(new LadderStageArc(self.hud, self.karmaLadder, from.Stage, StageArc.TiltOf(from.Margin), system.Stage, StageArc.TiltOf(margin)));
+        self.hud.AddPart(new LadderStageArc(self.hud, self.karmaLadder, from.Stage, StageArc.TiltOf(from.Margin), system.Stage, StageArc.TiltOf(margin), SystemState.IsEnded(package.saveState)));
     }
 
     private static void On_SleepAndDeathScreen_GetDataFromGame(On.Menu.SleepAndDeathScreen.orig_GetDataFromGame orig, SleepAndDeathScreen self, KarmaLadderScreen.SleepDeathScreenDataPackage package)
@@ -50,7 +50,7 @@ internal static partial class StageHooks
 
         if (SystemState.FromSave(savedGame, self.saveGameData.food) is { } system)
         {
-            self.hud.AddPart(new SelectStageArc(self.hud, self, system.Stage, StageArc.TiltOf(system.MarginOf(slugcatNumber))));
+            self.hud.AddPart(new SelectStageArc(self.hud, self, system.Stage, StageArc.TiltOf(system.MarginOf(slugcatNumber)), SystemState.IsEnded(savedGame)));
         }
 
         if (SystemState.IsStarved(savedGame) && self.hud.foodMeter is { } food)
