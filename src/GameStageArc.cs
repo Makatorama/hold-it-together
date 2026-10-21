@@ -9,6 +9,10 @@ internal class GameStageArc(HUD.HUD hud, RoomCamera camera) : StageArc(hud)
 
     private float? _lastMargin;
 
+    private int _time;
+
+    private int? _warnedStage;
+
     public override void Update()
     {
         base.Update();
@@ -34,12 +38,14 @@ internal class GameStageArc(HUD.HUD hud, RoomCamera camera) : StageArc(hud)
             return;
         }
 
+        SlugcatStats.Name character = camera.game.StoryCharacter;
         KarmaMeter karma = hud.karmaMeter;
-        float margin = system.MarginOf(camera.game.StoryCharacter);
+        float margin = system.MarginOf(character);
         bool isRainMeterHollow = ModManager.MMF
             && MMF.cfgHideRainMeterNoThreat.Value
             && hud.owner is Player { abstractCreature.world.rainCycle.RegionHidesTimer: true } body
             && (body.room == null || body.room.roomSettings.GetEffectAmount(RoomSettings.RoomEffect.Type.DayNight) == 0f);
+        int shift = system.NextShift(character);
 
         if (_lastMargin != null && margin != _lastMargin)
         {
@@ -47,6 +53,29 @@ internal class GameStageArc(HUD.HUD hud, RoomCamera camera) : StageArc(hud)
         }
 
         _lastMargin = margin;
-        Place(karma.pos, karma.Radius + DotOffset, system.Stage, TiltOf(margin), karma.fade, !isRainMeterHollow);
+        ++_time;
+        Place(karma.pos, karma.Radius + DotOffset, system.Stage, TiltOf(margin), karma.fade, isRainMeterHollow == (system.StepsPastEdge(shift) && _time % 15 < 7));
+
+        if (_time > 80 && system.Stage != _warnedStage)
+        {
+            _warnedStage = system.Stage;
+
+            if (WarningOf(system.Stage, system.IsMalnourished) is { } warning)
+            {
+                hud.textPrompt.AddMessage(warning, 0, 300, false, true);
+            }
+        }
+    }
+
+    private static string? WarningOf(int stage, bool malnourished)
+    {
+        return stage switch
+        {
+            0 => Translation.Of("The rot is fading."),
+            SystemState.MaxStage => Translation.Of("The slugcat is fading."),
+            SystemState.TransformedStage => Translation.Of("The rot has overgrown the body."),
+            _ when malnourished => Translation.Of("The body is starving."),
+            _ => null
+        };
     }
 }

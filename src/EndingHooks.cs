@@ -11,6 +11,8 @@ internal static partial class EndingHooks
         On.RainWorldGame.ExitGame += On_RainWorldGame_ExitGame;
         On.RainWorldGame.GoToDeathScreen += On_RainWorldGame_GoToDeathScreen;
         On.RainWorldGame.GoToStarveScreen += On_RainWorldGame_GoToStarveScreen;
+        IL.Menu.PauseMenu.ctor += WarnOfPermanentDeath;
+        IL.HUD.TextPrompt.Update += WarnOfPermanentDeath;
 
         On.Menu.StoryGameStatisticsScreen.AddBkgIllustration += On_StoryGameStatisticsScreen_AddBkgIllustration;
         On.Menu.SlugcatSelectMenu.UpdateStartButtonText += On_SlugcatSelectMenu_UpdateStartButtonText;
@@ -23,6 +25,8 @@ internal static partial class EndingHooks
         On.RainWorldGame.ExitGame -= On_RainWorldGame_ExitGame;
         On.RainWorldGame.GoToDeathScreen -= On_RainWorldGame_GoToDeathScreen;
         On.RainWorldGame.GoToStarveScreen -= On_RainWorldGame_GoToStarveScreen;
+        IL.Menu.PauseMenu.ctor -= WarnOfPermanentDeath;
+        IL.HUD.TextPrompt.Update -= WarnOfPermanentDeath;
 
         On.Menu.StoryGameStatisticsScreen.AddBkgIllustration -= On_StoryGameStatisticsScreen_AddBkgIllustration;
         On.Menu.SlugcatSelectMenu.UpdateStartButtonText -= On_SlugcatSelectMenu_UpdateStartButtonText;
@@ -77,6 +81,24 @@ internal static partial class EndingHooks
         if (!TryEnd(self))
         {
             orig(self);
+        }
+    }
+
+    private static void WarnOfPermanentDeath(ILContext il)
+    {
+        ILCursor c = new(il);
+
+        if (c.TryGotoNext(
+            i => i.MatchCallvirt<StoryGameSession>("get_RedIsOutOfCycles")
+        ))
+        {
+            c.Emit(OpCodes.Dup);
+            ++c.Index;
+            c.EmitDelegate((StoryGameSession session, bool isOutOfCycles) => isOutOfCycles || EndsAtDeath(session.game));
+        }
+        else
+        {
+            Plugin.LogNotPatched(c);
         }
     }
 

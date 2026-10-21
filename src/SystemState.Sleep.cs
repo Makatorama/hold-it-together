@@ -6,6 +6,10 @@ internal partial class SystemState
 {
     public static (int Stage, float Margin)? LastSleep { get; private set; }
 
+    public int NextShift(SlugcatStats.Name character) => Math.Sign(MarginOf(character));
+
+    public bool StepsPastEdge(int shift) => Stage + shift < 0 || Stage + shift > (IsTransformed ? TransformedStage : MaxStage);
+
     public float MarginOf(SlugcatStats.Name character)
     {
         int threshold = (Stage * 2 - MaxStage) * StepOf(character) / 2;
@@ -34,10 +38,6 @@ internal partial class SystemState
 
         return false;
     }
-
-    private int NextShift(SlugcatStats.Name character) => Math.Sign(MarginOf(character));
-
-    private bool StepsPastEdge(int shift) => Stage + shift < 0 || Stage + shift > (IsTransformed ? TransformedStage : MaxStage);
 
     private static int StepOf(SlugcatStats.Name character) => Math.Max(1, Mathf.RoundToInt(SlugcatStats.SlugcatFoodMeter(character).y / 4f)) * 4;
 }
