@@ -3,6 +3,7 @@ using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using RWCustom;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace HoldItTogether;
 
@@ -23,6 +24,11 @@ internal static partial class StageHooks
         orig(self);
 
         self.pos += Vector2.one * StageArc.GapOf(self.hud);
+
+        if (self.hud.owner is Player { room.shelterDoor: { closeSpeed: > 0f } door } body && ShouldFadeReinforcement(body))
+        {
+            FadeReinforcement(self, Mathf.InverseLerp(0f, door.closeSpeed * 100f, door.closedFac));
+        }
     }
 
     private static float On_TextPrompt_LowerBorderHeight(On.HUD.TextPrompt.orig_LowerBorderHeight orig, TextPrompt self, float timeStacker)
@@ -56,5 +62,43 @@ internal static partial class StageHooks
         {
             Plugin.LogNotPatched(c);
         }
+    }
+
+    private static bool ShouldFadeReinforcement(Player body)
+    {
+        if (SystemState.Of(body.room.game) is not { } system)
+        {
+            return false;
+        }
+
+        bool isFed = body.FoodInRoom(body.room, false) >= body.slugcatStats.foodToHibernate;
+
+        return isFed && system.ShouldConsumeReinforcement(body.room.game, false);
+    }
+
+    private static void FadeReinforcement(KarmaMeter meter, float progress)
+    {
+        if (progress <= 0f)
+        {
+            return;
+        }
+
+        if (progress >= 1f)
+        {
+            meter.showAsReinforced = false;
+
+            return;
+        }
+
+        float burst = Mathf.Pow(progress, 3f);
+        Color color = Color.Lerp(meter.baseColor, Color.white, (Mathf.Sin(meter.wrapCreatingFlicker) + 1f) / 2f * (1f - burst) * progress + burst);
+
+        meter.forceVisibleCounter = Math.Max(meter.forceVisibleCounter, 10);
+        meter.pos += Random.insideUnitCircle * burst * progress * 5f;
+        meter.wrapCreatingFlicker += progress * 1.5f;
+        meter.rad = Mathf.Lerp(meter.rad, Mathf.Lerp(meter.rad, 15f, burst), progress * 4f / 3f);
+        meter.karmaSprite.color = color;
+        meter.ringSprite?.color = color;
+        meter.glowSprite.color = color;
     }
 }

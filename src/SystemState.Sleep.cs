@@ -21,8 +21,15 @@ internal partial class SystemState
     public bool TrySettle(RainWorldGame game, bool malnourished)
     {
         int shift = NextShift(game.StoryCharacter);
+        bool consumesReinforcement = ShouldConsumeReinforcement(game, malnourished);
 
         LastSleep = (Stage, MarginOf(game.StoryCharacter));
+
+        if (consumesReinforcement)
+        {
+            game.GetStorySession.saveState.deathPersistentSaveData.reinforcedKarma = false;
+            game.cameras[0].hud?.karmaMeter.UpdateGraphic();
+        }
 
         if (malnourished)
         {
@@ -36,8 +43,10 @@ internal partial class SystemState
             return true;
         }
 
-        return false;
+        return !consumesReinforcement;
     }
+
+    public bool ShouldConsumeReinforcement(RainWorldGame game, bool malnourished) => game.GetStorySession.saveState.deathPersistentSaveData.reinforcedKarma && (malnourished || StepsPastEdge(NextShift(game.StoryCharacter)));
 
     private static int StepOf(SlugcatStats.Name character) => Math.Max(1, Mathf.RoundToInt(SlugcatStats.SlugcatFoodMeter(character).y / 4f)) * 4;
 }

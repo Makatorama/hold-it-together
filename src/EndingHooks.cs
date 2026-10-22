@@ -118,6 +118,7 @@ internal static partial class EndingHooks
     {
         return game.manager.upcomingProcess == null
             && SystemState.HasPermanentDeath(game)
-            && SystemState.Of(game) is { IsTransforming: false, IsFading: true };
+            && SystemState.Of(game) is { IsTransforming: false, IsFading: true }
+            && !game.GetStorySession.saveState.deathPersistentSaveData.reinforcedKarma;
     }
 }
