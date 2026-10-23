@@ -79,7 +79,7 @@ internal partial class SystemState
     public void Save(SaveState saveState)
     {
         saveState.unrecognizedSaveStrings.RemoveAll(line => line.StartsWith(SaveKey, StringComparison.Ordinal));
-        saveState.unrecognizedSaveStrings.Add(SaveKey + FormattableString.Invariant($"{Stage},{SlugcatQuarters},{RotQuarters}"));
+        saveState.unrecognizedSaveStrings.Add(SaveKey + FormattableString.Invariant($"{Stage},{SlugcatQuarters},{RotQuarters},{_dueDreams},{_seenDreams}"));
     }
 
     private static SystemState Load(RainWorldGame game)
@@ -101,12 +101,16 @@ internal partial class SystemState
             system.Stage = Mathf.Clamp(value, 0, TransformedStage);
         }
 
-        if (values.Length > 2
+        if (values.Length > 4
             && values[1] is { } slugcatQuarters
-            && values[2] is { } rotQuarters)
+            && values[2] is { } rotQuarters
+            && values[3] is { } dueDreams
+            && values[4] is { } seenDreams)
         {
             system.SlugcatQuarters = Math.Max(0, slugcatQuarters);
             system.RotQuarters = Math.Max(0, rotQuarters);
+            system._dueDreams = dueDreams;
+            system._seenDreams = seenDreams;
         }
 
         system.FitQuarters(food * 4);

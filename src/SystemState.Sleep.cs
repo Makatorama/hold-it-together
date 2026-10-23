@@ -40,10 +40,22 @@ internal partial class SystemState
         {
             Stage += shift;
 
+            if (Stage is 0 or >= MaxStage)
+            {
+                MarkDreamDue(Stage == 0 ? Dream.Stars : Dream.RotWorms);
+            }
+
             return true;
         }
 
-        return !consumesReinforcement;
+        if (consumesReinforcement)
+        {
+            MarkDreamDue(Dream.Can);
+
+            return true;
+        }
+
+        return false;
     }
 
     public bool ShouldConsumeReinforcement(RainWorldGame game, bool malnourished) => game.GetStorySession.saveState.deathPersistentSaveData.reinforcedKarma && (malnourished || StepsPastEdge(NextShift(game.StoryCharacter)));

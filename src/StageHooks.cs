@@ -64,6 +64,8 @@ internal static partial class StageHooks
 
                     return;
                 }
+
+                Dream.Pending = malnourished || self.rainWorld.ExpeditionMode ? null : system.DueDream;
             }
 
             system.Save(self.GetStorySession.saveState);
