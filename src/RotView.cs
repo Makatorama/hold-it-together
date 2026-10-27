@@ -45,7 +45,7 @@ internal partial class RotView : HudPart
                 _ => system.Stage
             };
 
-            return Mathf.Sqrt(stage) / 2f;
+            return Mathf.Sqrt(stage) * (1f - system.Dissolve) / 2f;
         }
     }
 

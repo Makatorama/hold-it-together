@@ -28,6 +28,7 @@ public class Plugin : BaseUnityPlugin
         StageHooks.Apply();
         EndingHooks.Apply();
         DreamHooks.Apply();
+        VoidSeaHooks.Apply();
     }
 
     private void OnDisable()
@@ -38,5 +39,6 @@ public class Plugin : BaseUnityPlugin
         StageHooks.Undo();
         EndingHooks.Undo();
         DreamHooks.Undo();
+        VoidSeaHooks.Undo();
     }
 }

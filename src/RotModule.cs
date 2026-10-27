@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Noise;
 using RWCustom;
 using UnityEngine;
+using VoidSea;
 using Random = UnityEngine.Random;
 
 namespace HoldItTogether;
@@ -107,6 +108,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public bool IsTransformed => _system.IsTransformed;
 
+    public float Dissolve => _system.Dissolve;
+
     public bool IsTentacleWalking { get; private set; }
 
     public float Squeeze => _squeeze;
@@ -118,6 +121,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     private Alter? CurrentFronter => _system.SwitchedFronter ?? StageFronter;
 
     private Alter? HandsAlter => IsRotLeading ? null : _system.SwitchedFronter ?? Alter.Slugcat;
+
+    private bool LeadsWithoutTentacles => _activeTentacleCount == 0 && IsRotLeading;
 
     public static void Attach(Player player)
     {
@@ -170,6 +175,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         }
 
         UpdateRoom(room);
+        UpdateVoidSea(room);
         UpdateActiveTentacles();
         _ai.Update();
 
@@ -284,6 +290,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         }
 
         _room = room;
+        _voidSea = room.updateList.OfType<VoidSeaScene>().FirstOrDefault();
         _pastPositions.Clear();
 
         foreach (var tentacle in _allTentacles)
@@ -301,7 +308,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private void UpdateActiveTentacles()
     {
-        int count = TentacleCount(Stage);
+        int count = Mathf.CeilToInt(TentacleCount(Stage) * (1f - Dissolve));
 
         if (count != _activeTentacleCount)
         {
@@ -383,18 +390,21 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
             _squeeze = Mathf.Max(0f, _squeeze - 1f / 30f);
         }
 
-        foreach (var tentacle in _tentacles)
+        for (int i = 0; i < _tentacles.Length; ++i)
         {
-            tentacle.retractFac = _squeeze;
+            DaddyTentacle tentacle = _tentacles[i];
+            float tentacleSqueeze = Mathf.Max(_squeeze, RetractOf(i));
 
-            if (_squeeze <= 0.8f)
+            tentacle.retractFac = tentacleSqueeze;
+
+            if (tentacleSqueeze <= 0.8f)
             {
                 continue;
             }
 
             foreach (var chunk in tentacle.tChunks)
             {
-                chunk.pos = Vector2.Lerp(chunk.pos, _body.mainBodyChunk.pos, Custom.LerpMap(_squeeze, 0.8f, 1f, 0f, 0.5f));
+                chunk.pos = Vector2.Lerp(chunk.pos, _body.mainBodyChunk.pos, Custom.LerpMap(tentacleSqueeze, 0.8f, 1f, 0f, 0.5f));
             }
         }
     }

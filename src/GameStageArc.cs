@@ -1,5 +1,6 @@
 using HUD;
 using MoreSlugcats;
+using UnityEngine;
 
 namespace HoldItTogether;
 
@@ -40,6 +41,7 @@ internal class GameStageArc(HUD.HUD hud, RoomCamera camera) : StageArc(hud)
 
         SlugcatStats.Name character = camera.game.StoryCharacter;
         KarmaMeter karma = hud.karmaMeter;
+        int shownStage = Mathf.CeilToInt((system.Stage + 1) * (1f - system.Dissolve)) - 1;
         float margin = system.MarginOf(character);
         bool isRainMeterHollow = ModManager.MMF
             && MMF.cfgHideRainMeterNoThreat.Value
@@ -54,7 +56,7 @@ internal class GameStageArc(HUD.HUD hud, RoomCamera camera) : StageArc(hud)
 
         _lastMargin = margin;
         ++_time;
-        Place(karma.pos, karma.Radius + DotOffset, system.Stage, TiltOf(margin), karma.fade, isRainMeterHollow == (system.StepsPastEdge(shift) && _time % 15 < 7));
+        Place(karma.pos, karma.Radius + DotOffset, shownStage, TiltOf(margin), karma.fade, isRainMeterHollow == (system.StepsPastEdge(shift) && _time % 15 < 7));
 
         if (_time > 80 && system.Stage != _warnedStage)
         {

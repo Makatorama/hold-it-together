@@ -24,6 +24,8 @@ internal partial class SystemState
 
     public int Seed { get; } = Random.Range(0, int.MaxValue);
 
+    public float Dissolve { get; set; }
+
     private int SlugcatQuarters { get; set; }
 
     private int RotQuarters { get; set; }

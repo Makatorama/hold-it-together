@@ -259,9 +259,10 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
             }
         }
 
-        foreach (var eye in _eyes)
+        for (int i = 0; i < _eyes.Length; ++i)
         {
-            eye.Update();
+            _eyes[i].rad = _eyeRadii[i] * (1f - _module.Dissolve);
+            _eyes[i].Update();
         }
 
         UpdateDigestLoop();
@@ -759,6 +760,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
             if (isShown)
             {
                 eye.DrawSprite(sLeaser, rCam, timeStacker, camPos);
+                sLeaser.sprites[eye.firstSprite].scale = (eye.rad * 1.1f + 2f) / 8f;
             }
 
             for (int j = eye.firstSprite; j < eye.firstSprite + eye.sprites; ++j)
@@ -773,7 +775,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         }
     }
 
-    private bool IsShown(int index) => _module.IsTransformed ? index >= SmallEyeCount : index < StageEyeCount;
+    private bool IsShown(int index) => (_module.IsTransformed ? index >= SmallEyeCount : index < StageEyeCount) && _module.Dissolve < 1f;
 
     private (Vector2 Hips, Vector2 Head) Spine(float timeStacker) => (SpinePoint(1, timeStacker), SpinePoint(0, timeStacker));
 }

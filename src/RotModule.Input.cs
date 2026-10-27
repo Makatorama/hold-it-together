@@ -72,6 +72,10 @@ internal partial class RotModule
             {
                 _body.input[0] = _rotInput[0];
             }
+            else if (LeadsWithoutTentacles)
+            {
+                _body.input[0] = WithoutHands(_rotInput[0]);
+            }
             else if (IsRotLeading)
             {
                 _body.input[0] = LegInput();
@@ -96,7 +100,7 @@ internal partial class RotModule
 
     public void KeepOffClimbables()
     {
-        if (!IsRotLeading)
+        if (!IsRotLeading || LeadsWithoutTentacles)
         {
             return;
         }
@@ -125,7 +129,9 @@ internal partial class RotModule
         _steering = IsTentacleWalking ? Vector2.ClampMagnitude(direction, 1f) : Vector2.zero;
     }
 
-    private Player.InputPackage LegInput() => WithDirection(_slugcatInput, _steering) with { jmp = false, pckp = false, thrw = false, spec = false, mp = _rotInput[0].mp };
+    private Player.InputPackage LegInput() => WithoutHands(WithDirection(_slugcatInput, _steering)) with { jmp = false, mp = _rotInput[0].mp };
+
+    private static Player.InputPackage WithoutHands(Player.InputPackage input) => input with { pckp = false, thrw = false, spec = false };
 
     private static Player.InputPackage WithDirection(Player.InputPackage input, Vector2 direction)
     {

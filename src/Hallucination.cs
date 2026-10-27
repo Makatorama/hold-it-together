@@ -22,7 +22,7 @@ internal class Hallucination(Player body, SystemState system)
 
     public void Update()
     {
-        _level = Mathf.MoveTowards(_level, system.IsHallucinating || system.IsTransforming ? 1f : 0f, 1f / FadeLength);
+        _level = Mathf.MoveTowards(_level, system.IsHallucinating || system.IsTransforming ? 1f - system.Dissolve : 0f, 1f / FadeLength);
 
         if (_level > 0f)
         {
