@@ -178,6 +178,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
         UpdateVoidSea(room);
         UpdateActiveTentacles();
         _ai.Update();
+        _system.UpdatePull(room.game.GetStorySession);
 
         Control(eu);
         UpdateMoveDirection();

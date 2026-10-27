@@ -79,7 +79,7 @@ internal partial class SystemState
     public void Save(SaveState saveState)
     {
         saveState.unrecognizedSaveStrings.RemoveAll(line => line.StartsWith(SaveKey, StringComparison.Ordinal));
-        saveState.unrecognizedSaveStrings.Add(SaveKey + FormattableString.Invariant($"{Stage},{SlugcatQuarters},{RotQuarters},{_dueDreams},{_seenDreams}"));
+        saveState.unrecognizedSaveStrings.Add(SaveKey + FormattableString.Invariant($"{Stage},{SlugcatQuarters},{RotQuarters},{_watcherPull},{_dueDreams},{_seenDreams}"));
     }
 
     private static SystemState Load(RainWorldGame game)
@@ -88,8 +88,11 @@ internal partial class SystemState
 
         SaveState saveState = game.GetStorySession.saveState;
         int?[] values = ValuesOf(EntryOf(saveState));
+        SystemState system = Read(StageOf(values), values, saveState.food);
 
-        return Read(StageOf(values), values, saveState.food);
+        system.StartPull(game.GetStorySession);
+
+        return system;
     }
 
     private static SystemState Read(int? stage, int?[] values, int food)
@@ -101,14 +104,16 @@ internal partial class SystemState
             system.Stage = Mathf.Clamp(value, 0, TransformedStage);
         }
 
-        if (values.Length > 4
+        if (values.Length > 5
             && values[1] is { } slugcatQuarters
             && values[2] is { } rotQuarters
-            && values[3] is { } dueDreams
-            && values[4] is { } seenDreams)
+            && values[3] is { } watcherPull
+            && values[4] is { } dueDreams
+            && values[5] is { } seenDreams)
         {
             system.SlugcatQuarters = Math.Max(0, slugcatQuarters);
             system.RotQuarters = Math.Max(0, rotQuarters);
+            system._watcherPull = watcherPull;
             system._dueDreams = dueDreams;
             system._seenDreams = seenDreams;
         }

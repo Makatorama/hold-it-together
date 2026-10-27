@@ -15,7 +15,7 @@ internal partial class SystemState
         int threshold = (Stage * 2 - MaxStage) * StepOf(character) / 2;
         float towardMiddle = IsSlugcatSide(Stage) ? 0.5f : -0.5f;
 
-        return RotQuarters - SlugcatQuarters - threshold + towardMiddle;
+        return RotQuarters - SlugcatQuarters + (_isReinforced ? 0 : _watcherPull + _hunterPull) - threshold + towardMiddle;
     }
 
     public bool TrySettle(RainWorldGame game, bool malnourished)
@@ -24,6 +24,7 @@ internal partial class SystemState
         bool consumesReinforcement = ShouldConsumeReinforcement(game, malnourished);
 
         LastSleep = (Stage, MarginOf(game.StoryCharacter));
+        _watcherPull = 0;
 
         if (consumesReinforcement)
         {
