@@ -25,6 +25,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private readonly float[] _tentacleHealth = [.. Enumerable.Repeat(1f, MaxTentacles * 2)];
 
+    private readonly bool[] _lastShownTentacles = new bool[MaxTentacles * 2];
+
     private readonly Hallucination _hallucination;
 
     private DaddyTentacle[] _tentacles = [];
@@ -104,6 +106,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public int Stage => _system.Stage;
 
+    public float RotShare => (Stage + 1f) / (SystemState.MaxStage + 1);
+
     public bool IsRotLeading => StageFronter == Alter.Rot;
 
     public bool IsTransformed => _system.IsTransformed;
@@ -113,6 +117,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     public bool IsTentacleWalking { get; private set; }
 
     public float Squeeze => _squeeze;
+
+    public bool IsRotHidden => _body.watcherForceOriginalLook;
 
     public bool CanGrabBatflies => HandsAlter != null;
 
@@ -139,6 +145,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     public static Color RotColor(Room? room) => room?.world.region?.regionParams.corruptionEffectColor ?? new Color(0f, 0f, 1f);
 
     public bool IsActiveTentacle(int number) => IsCurrentTentacle(number) && number - _firstTentacle < _activeTentacleCount;
+
+    public bool IsShownTentacle(int number) => IsActiveTentacle(number) || number < Mathf.RoundToInt(RotGrowth * RotShare * _allTentacles.Length);
 
     public void Update(bool eu)
     {
@@ -309,7 +317,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private void UpdateActiveTentacles()
     {
-        int count = Mathf.CeilToInt(TentacleCount(Stage) * (1f - Dissolve));
+        int count = IsRotHidden ? 0 : Mathf.CeilToInt(TentacleCount(Stage) * (1f - Dissolve));
 
         if (count != _activeTentacleCount)
         {
@@ -355,11 +363,23 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private void UpdateTentacles()
     {
+        for (int i = 0; i < _allTentacles.Length; ++i)
+        {
+            bool isShown = IsShownTentacle(i);
+
+            if (isShown && !_lastShownTentacles[i] && !IsActiveTentacle(i))
+            {
+                _allTentacles[i].Reset(_allTentacles[i].connectedChunk.pos);
+            }
+
+            _lastShownTentacles[i] = isShown;
+        }
+
         for (int i = 0; i < MaxTentacles; ++i)
         {
             _tentacleHealth[_firstTentacle + i] = Mathf.Min(1f, _tentacleHealth[_firstTentacle + i] + 0.0003f);
 
-            if (i >= _activeTentacleCount)
+            if (!IsShownTentacle(_firstTentacle + i))
             {
                 continue;
             }
@@ -372,6 +392,14 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
             {
                 _tentacles[i].neededForLocomotion = true;
                 _tentacles[i].Update();
+            }
+        }
+
+        for (int i = 0; i < _allTentacles.Length; ++i)
+        {
+            if (!IsCurrentTentacle(i) && IsShownTentacle(i))
+            {
+                _allTentacles[i].Update();
             }
         }
     }

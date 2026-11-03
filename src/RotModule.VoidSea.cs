@@ -10,20 +10,35 @@ internal partial class RotModule
 {
     private const float DepthPastWorms = 4000f;
 
+    private const float RotGrowthStart = 2f / 3f;
+
+    private const float RotGrowthEnd = 5f / 6f;
+
     private VoidSeaScene? _voidSea;
 
     public bool IsScattering { get; private set; }
 
+    public bool IsMorphing => Morph > 0f;
+
+    public float RotGrowth => Mathf.InverseLerp(RotGrowthStart, RotGrowthEnd, Morph);
+
+    private float Morph => _body.watchermorphBody?.watcherMorph ?? 0f;
+
     private void UpdateVoidSea(Room room)
     {
-        UpdateDissolve(room);
+        float depth = VoidDepth(room);
 
-        if (IsTransformed && Dissolve > 0f && !_body.dead)
+        if (IsTransformed && depth > 0f && !_body.dead)
         {
             _body.Die();
         }
 
-        IsScattering = Dissolve > 0f;
+        if (room.game.StoryCharacter != WatcherEnums.SlugcatStatsName.Watcher)
+        {
+            _system.Dissolve = Mathf.Max(Dissolve, depth);
+        }
+
+        IsScattering = depth > 0f;
 
         if (IsScattering)
         {
@@ -31,27 +46,27 @@ internal partial class RotModule
         }
     }
 
-    private void UpdateDissolve(Room room)
+    private float VoidDepth(Room room)
     {
         if (_voidSea is not { } voidSea || !room.game.cameras[0].voidSeaMode)
         {
-            return;
+            return 0f;
         }
 
         float start = voidSea.Inverted ? room.PixelHeight : 0f;
         float end = voidSea.voidWormsAltitude + (voidSea.Inverted ? -DepthPastWorms : DepthPastWorms);
 
-        _system.Dissolve = Mathf.Max(Dissolve, Mathf.InverseLerp(start, end, _body.mainBodyChunk.pos.y));
+        return Mathf.InverseLerp(start, end, _body.mainBodyChunk.pos.y);
     }
 
     private void Scatter(Room room)
     {
-        if (Random.value >= (Stage + 1f) / (SystemState.MaxStage + 1) * 0.1f)
+        if (Random.value >= RotShare * 0.1f)
         {
             return;
         }
 
-        DaddyTentacle[] shown = [.. _allTentacles.Where((_, i) => IsActiveTentacle(i))];
+        DaddyTentacle[] shown = [.. _allTentacles.Where((_, i) => IsShownTentacle(i))];
         Vector2 position = _body.bodyChunks[Random.Range(0, _body.bodyChunks.Length)].pos;
 
         if (shown.Length > 0)

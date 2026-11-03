@@ -36,6 +36,8 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     private readonly bool[] _isEyeBehind;
 
+    private readonly Vector2[] _morphSpots;
+
     private int _firstSprite;
 
     private RoomCamera.SpriteLeaser? _sLeaser;
@@ -53,6 +55,8 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
     private bool _isEyeCamouflaging;
 
     private StaticSoundLoop? _digestLoop;
+
+    private bool _lastMorphing;
 
     private RotGraphics(PlayerGraphics graphics, RotModule module)
     {
@@ -115,6 +119,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         Array.Resize(ref _eyeRadii, eyeCount);
         Array.Resize(ref _eyes, eyeCount);
         _isEyeBehind = new bool[eyeCount];
+        _morphSpots = [.. Enumerable.Range(0, eyeCount).Select(_ => new Vector2(Mathf.Pow(Random.value, 2f) * 0.3f + 0.06f, Random.Range(-0.6f, 0.6f)))];
 
         LayOutBodyEyes();
 
@@ -156,6 +161,10 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         Alter.Rot => 3,
         _ => 2
     };
+
+    private bool ShowsHangingParts => _module.IsTransformed && !_module.IsMorphing && !_module.IsRotHidden;
+
+    private WatchermorphBody? MorphingBody => _graphics.player.watchermorphBody is { watcherMorph: > 0f } morph ? morph : null;
 
     public static void Attach(PlayerGraphics graphics, RotModule module) => _graphicsOf.Add(graphics, new RotGraphics(graphics, module));
 
@@ -244,7 +253,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
         for (int i = 0; i < _allTubes.Length; ++i)
         {
-            bool isShown = i < _tentacleGraphics.Length ? _module.IsActiveTentacle(i) : _module.IsTransformed;
+            bool isShown = i < _tentacleGraphics.Length ? _module.IsShownTentacle(i) : ShowsHangingParts;
 
             if (isShown && !_lastShownTubes[i])
             {
@@ -261,7 +270,15 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
         for (int i = 0; i < _eyes.Length; ++i)
         {
-            _eyes[i].rad = _eyeRadii[i] * (1f - _module.Dissolve);
+            float growth = IsStageEye(i) ? 1f : _module.RotGrowth;
+            float radius = _eyeRadii[i] * growth * (1f - _module.Dissolve);
+
+            if (MorphingBody is { } morph)
+            {
+                radius = Mathf.Lerp(radius, Mathf.Min(radius, MorphHalfWidth(morph, i) * 0.6f), MorphShare(morph, 1f));
+            }
+
+            _eyes[i].rad = radius;
             _eyes[i].Update();
         }
 
@@ -326,6 +343,17 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         DrawTentacles(sLeaser, rCam, timeStacker, camPos);
         DrawHangingParts(sLeaser, rCam, timeStacker, camPos);
         DrawEyes(sLeaser, rCam, timeStacker, camPos);
+
+        if (_module.IsMorphing)
+        {
+            MoveRotToFront(sLeaser);
+        }
+        else if (_lastMorphing)
+        {
+            AddToContainer(sLeaser);
+        }
+
+        _lastMorphing = _module.IsMorphing;
     }
 
     public void TentOwnerFeelSomethingWithTentacle(Tracker.CreatureRepresentation? creatureRep, Vector2 feelPos)
@@ -360,34 +388,16 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     public Vector2 EyePosition(int index, float timeStacker)
     {
-        (Vector2 hips, Vector2 head) = Spine(timeStacker);
-        Vector2 position = _eyePositions[index];
+        Vector2 position = StageEyePosition(index, timeStacker);
 
-        if (index >= SmallEyeCount)
-        {
-            Vector2 direction = (head - SpinePoint(3, timeStacker)).normalized;
-
-            return Vector2.Lerp(hips, head, 0.5f) + (direction * position.x + new Vector2(-direction.y, direction.x) * position.y) * (1f - _module.Squeeze);
-        }
-
-        (Vector2 point, Vector2 perpendicular, float radius) = SpinePosition(position.x, timeStacker);
-
-        return point + perpendicular * (Mathf.Abs(radius + 2f - _eyeRadii[index]) * SideAt(position.x, timeStacker) * position.y);
+        return MorphingBody is { } morph ? Vector2.Lerp(position, MorphSpot(morph, index, timeStacker), MorphShare(morph, timeStacker)) : position;
     }
 
     public Vector2 EyePushOutFromPos(int index, float timeStacker)
     {
-        (Vector2 hips, Vector2 head) = Spine(timeStacker);
-        Vector2 position = _eyePositions[index];
+        Vector2 position = StageEyePushOutFromPos(index, timeStacker);
 
-        if (index >= SmallEyeCount)
-        {
-            return Vector2.Lerp(hips, head, 0.5f);
-        }
-
-        (Vector2 point, Vector2 perpendicular, _) = SpinePosition(position.x, timeStacker);
-
-        return point - perpendicular * (SideAt(position.x, timeStacker) * position.y * 200f);
+        return MorphingBody is { } morph ? Vector2.Lerp(position, MorphAxis(morph, index, timeStacker).Axis, MorphShare(morph, timeStacker)) : position;
     }
 
     public int FindEyeToward(Vector2 target)
@@ -659,6 +669,34 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
     private float Side(float timeStacker) => Mathf.Lerp(_lastSide, _side, timeStacker);
 
+    private bool IsStageEye(int index) => _module.IsTransformed ? index >= SmallEyeCount : index < StageEyeCount;
+
+    private bool IsMorphEye(int index) => _module.IsMorphing && !_module.IsTransformed && index >= StageEyeCount && index < StageEyeCount + Mathf.RoundToInt(_module.RotShare * (_eyes.Length - StageEyeCount));
+
+    private float MorphHalfWidth(WatchermorphBody morph, int index) => morph.width * (1f - _morphSpots[index].x);
+
+    private static float MorphShare(WatchermorphBody morph, float timeStacker) => Mathf.InverseLerp(0f, 0.5f, Mathf.Lerp(morph.lastWatcherMorph, morph.watcherMorph, timeStacker));
+
+    private Vector2 MorphSpot(WatchermorphBody morph, int index, float timeStacker)
+    {
+        (Vector2 axis, Vector2 direction) = MorphAxis(morph, index, timeStacker);
+        float sideways = _morphSpots[index].y * Mathf.Max(0f, MorphHalfWidth(morph, index) - DrawnRadius(_eyes[index]));
+
+        return axis + new Vector2(-direction.y, direction.x) * sideways;
+    }
+
+    private (Vector2 Axis, Vector2 Direction) MorphAxis(WatchermorphBody morph, int index, float timeStacker)
+    {
+        float along = _morphSpots[index].x * (morph.bodyMovement.Length - 1);
+        int segment = Mathf.Min((int)along, morph.bodyMovement.Length - 2);
+        Vector2 from = MorphPoint(morph, segment, timeStacker);
+        Vector2 to = MorphPoint(morph, segment + 1, timeStacker);
+
+        return (Vector2.Lerp(from, to, along - segment), (to - from).normalized);
+    }
+
+    private static Vector2 MorphPoint(WatchermorphBody morph, int index, float timeStacker) => Vector2.Lerp(morph.lastBodyMovement[index], morph.bodyMovement[index], timeStacker);
+
     private void UpdateDigestLoop()
     {
         Room room = _graphics.player.room;
@@ -707,7 +745,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         for (int i = 0; i < _tentacleGraphics.Length; ++i)
         {
             DaddyGraphics.DaddyLegGraphic tentacleGraphic = _tentacleGraphics[i];
-            bool isShown = _module.IsActiveTentacle(i);
+            bool isShown = _module.IsShownTentacle(i);
 
             if (isShown)
             {
@@ -738,14 +776,14 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         {
             DaddyGraphics.DaddyTubeGraphic tube = _allTubes[i];
 
-            if (_module.IsTransformed)
+            if (ShowsHangingParts)
             {
                 tube.DrawSprite(sLeaser, rCam, timeStacker, camPos);
             }
 
             for (int j = tube.firstSprite; j < tube.firstSprite + tube.sprites; ++j)
             {
-                sLeaser.sprites[j].isVisible = _module.IsTransformed;
+                sLeaser.sprites[j].isVisible = ShowsHangingParts;
             }
         }
     }
@@ -760,7 +798,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
             if (isShown)
             {
                 eye.DrawSprite(sLeaser, rCam, timeStacker, camPos);
-                sLeaser.sprites[eye.firstSprite].scale = (eye.rad * 1.1f + 2f) / 8f;
+                sLeaser.sprites[eye.firstSprite].scale = DrawnRadius(eye) / 8f;
             }
 
             for (int j = eye.firstSprite; j < eye.firstSprite + eye.sprites; ++j)
@@ -775,7 +813,60 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
         }
     }
 
-    private bool IsShown(int index) => (_module.IsTransformed ? index >= SmallEyeCount : index < StageEyeCount) && _module.Dissolve < 1f;
+    private bool IsShown(int index) => (IsStageEye(index) || IsMorphEye(index)) && _module.Dissolve < 1f && !_module.IsRotHidden;
+
+    private static float DrawnRadius(DaddyGraphics.Eye eye) => eye.rad * 1.1f + 2f;
+
+    private void MoveRotToFront(RoomCamera.SpriteLeaser sLeaser)
+    {
+        foreach (var eye in _eyes)
+        {
+            for (int i = eye.firstSprite; i < eye.firstSprite + eye.sprites; ++i)
+            {
+                sLeaser.sprites[i].MoveToFront();
+            }
+        }
+
+        foreach (var tube in _allTubes)
+        {
+            for (int i = tube.firstSprite; i < tube.firstSprite + tube.sprites; ++i)
+            {
+                sLeaser.sprites[i].MoveToFront();
+            }
+        }
+    }
+
+    private Vector2 StageEyePosition(int index, float timeStacker)
+    {
+        (Vector2 hips, Vector2 head) = Spine(timeStacker);
+        Vector2 position = _eyePositions[index];
+
+        if (index >= SmallEyeCount)
+        {
+            Vector2 direction = (head - SpinePoint(3, timeStacker)).normalized;
+
+            return Vector2.Lerp(hips, head, 0.5f) + (direction * position.x + new Vector2(-direction.y, direction.x) * position.y) * (1f - _module.Squeeze);
+        }
+
+        (Vector2 point, Vector2 perpendicular, float radius) = SpinePosition(position.x, timeStacker);
+
+        return point + perpendicular * (Mathf.Abs(radius + 2f - _eyeRadii[index]) * SideAt(position.x, timeStacker) * position.y);
+    }
+
+    private Vector2 StageEyePushOutFromPos(int index, float timeStacker)
+    {
+        (Vector2 hips, Vector2 head) = Spine(timeStacker);
+        Vector2 position = _eyePositions[index];
+
+        if (index >= SmallEyeCount)
+        {
+            return Vector2.Lerp(hips, head, 0.5f);
+        }
+
+        (Vector2 point, Vector2 perpendicular, _) = SpinePosition(position.x, timeStacker);
+
+        return point - perpendicular * (SideAt(position.x, timeStacker) * position.y * 200f);
+    }
 
     private (Vector2 Hips, Vector2 Head) Spine(float timeStacker) => (SpinePoint(1, timeStacker), SpinePoint(0, timeStacker));
 }
