@@ -1,0 +1,2 @@
+[TARGETLINE]12
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n그대도 여기까지 무너지지 않고 왔구먼.\nSPECEVENT : HoldItTogetherTransformed\n...그대의 전부가 버티지는 못한 것 같지만.\nSPECEVENT : HoldItTogetherEnd

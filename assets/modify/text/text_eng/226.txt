@@ -1,0 +1,2 @@
+[TARGETLINE]16
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nSomeone else dreamt of it, once.\nThen... silence.\nBut I mean to see it through.\nSPECEVENT : HoldItTogetherTransformed\nAnd you are already part of it!\nThe first to arrive, and so willingly!\nSPECEVENT : HoldItTogetherEnd

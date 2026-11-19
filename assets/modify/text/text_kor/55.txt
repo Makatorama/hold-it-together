@@ -1,0 +1,9 @@
+[TARGETLINE]2
+[REPLACE]SPECEVENT : HoldItTogetherUntransformed\n안녕! 무사했네, 작은 구원자야!
+[TARGETLINE]4
+[ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\n...안녕, 작은 구원자야.\n0 : 40 : ...\n지금 날 보고 있는 게... 아직 너일까?\nSPECEVENT : HoldItTogetherEnd
+[TARGETLINE]8
+[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n
+[ADDAFTER]\n네 안의 다른 아이도 날 보고 있지?
+[TARGETLINE]10
+[REPLACE]SPECEVENT : HoldItTogetherTransformed\n이 시간은 너희가 벌어준 거야. 이 마음이 그 아이에게도 닿았으면 좋겠구나.\nSPECEVENT : HoldItTogetherEnd\n30 : 0 : 이게 너희 둘에게... 의미가 있었기를 바랄게.

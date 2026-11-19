@@ -100,6 +100,8 @@ internal partial class RotModule
         {
             _body.room.PlaySound(WatcherEnums.WatcherSoundID.RotLiz_Erupt_Tentacles, _body.mainBodyChunk);
         }
+
+        InterruptSpeakers();
     }
 
     private void AllTentaclesLetGo()
@@ -200,6 +202,34 @@ internal partial class RotModule
         _body.playerState.permaDead = false;
         _body.playerState.permanentDamageTracking = 0;
         _system.Health = 1f;
+    }
+
+    private void InterruptSpeakers()
+    {
+        Room room = _body.room;
+
+        if (room.game.StoryCharacter == SlugcatStats.Name.Red)
+        {
+            if (room.updateList.OfType<Oracle>().FirstOrDefault(oracle => oracle.oracleBehavior is SSOracleBehavior { player: not null } && room.ViewedByAnyCamera(oracle.firstChunk.pos, 0f)) is { } pebbles)
+            {
+                pebbles.oracleBehavior.dialogBox.Interrupt(Translation.Of("...So that is what was growing in you."), 10);
+            }
+
+            if (room.updateList.OfType<Oracle>().FirstOrDefault(oracle => oracle.oracleBehavior is SLOracleBehaviorHasMark { deadTalk: true } && room.ViewedByAnyCamera(oracle.firstChunk.pos, 0f)) is { } moon)
+            {
+                moon.oracleBehavior.dialogBox.Interrupt(Translation.Of("...You're moving? No... that isn't you, is it?"), 10);
+            }
+        }
+
+        if (room.updateList.OfType<SpinningTop>().FirstOrDefault(top => top.currentConversation != null && !top.conversationFinished) is { } spinningTop)
+        {
+            spinningTop.currentConversation.Interrupt(Translation.Of("...It gets up again? OA... no. Something else got up."), 10);
+        }
+
+        if (room.updateList.OfType<Prince>().FirstOrDefault(candidate => candidate.behavior is { paralyzed: false, AscensionPrince: false } && room.ViewedByAnyCamera(candidate.firstChunk.pos, 0f)) is { } prince)
+        {
+            prince.behavior.dialogBox.Interrupt(Translation.Of("Rise, friend! ...Friend?"), 10);
+        }
     }
 
     private void SwitchToDaddyMode()

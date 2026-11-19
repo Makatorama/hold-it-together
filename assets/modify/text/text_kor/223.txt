@@ -1,0 +1,2 @@
+[TARGETLINE]4
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n하지만 그대 같은 건 없었지.\n그대 안의 무언가는 나보다 오래되었다네. 참으로 묘하구먼!\nSPECEVENT : HoldItTogetherTransformed\n그대도 꽤나 맛보고 다닌 모양이구먼!\nSPECEVENT : HoldItTogetherEnd

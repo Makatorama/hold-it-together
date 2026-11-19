@@ -1,0 +1,4 @@
+[TARGETLINE]2
+[ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\n...저기여? 거기 안에 아직 너 있어?\nSPECEVENT : HoldItTogetherEnd
+[TARGETLINE]18
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n...너도 조금 그렇고.\nSPECEVENT : HoldItTogetherTransformed\n...이젠 너까지. 네 전부가.\nSPECEVENT : HoldItTogetherEnd

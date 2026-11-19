@@ -1,0 +1,2 @@
+[TARGETLINE]8
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nThey could only ever be one at a time. I never was.\nAnd you? What of you?\nSPECEVENT : HoldItTogetherTransformed\nAs are you, now.\nSPECEVENT : HoldItTogetherEnd

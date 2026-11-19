@@ -1,0 +1,2 @@
+[TARGETLINE]8
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n그들은 언제나 한 번에 하나뿐이었지만 나는 그런 적이 없다네.\n그대는 어떠한가?\nSPECEVENT : HoldItTogetherTransformed\n이제는 우리 둘 다 그렇구먼.\nSPECEVENT : HoldItTogetherEnd

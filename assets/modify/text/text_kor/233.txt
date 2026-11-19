@@ -1,0 +1,2 @@
+[TARGETLINE]10
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n그대도 꽤나 잡아당겨졌구먼.\n그런데도 고스란히 여기 있군.\nSPECEVENT : HoldItTogetherTransformed\n그럼에도 누구도 그대를 떼어 놓지 못한 걸세!\nSPECEVENT : HoldItTogetherEnd

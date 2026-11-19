@@ -1,0 +1,2 @@
+[TARGETLINE]4
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nBut none quite like you.\nSomething in you is older than I am. How curious!\nSPECEVENT : HoldItTogetherTransformed\nAnd you! You have been tasting too, I see!\nSPECEVENT : HoldItTogetherEnd

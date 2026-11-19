@@ -5,3 +5,8 @@ The rot is fading.|부패가 사그라들고 있다.
 The slugcat is fading.|슬러그캣이 사그라들고 있다.
 The rot has overgrown the body.|부패가 몸을 뒤덮었다.
 The body is starving.|몸이 굶주리고 있다.
+
+...So that is what was growing in you.|...그게 네 안에서 자라던 거였군.
+...You're moving? No... that isn't you, is it?|...움직이는 거니? 아니... 너는 아니구나.
+...It gets up again? OA... no. Something else got up.|...다시 일어나? 오아... 아니. 다른 게 일어났어.
+Rise, friend! ...Friend?|일어나게, 친우여! ...친우여?

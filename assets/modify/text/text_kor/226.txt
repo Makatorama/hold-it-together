@@ -1,0 +1,2 @@
+[TARGETLINE]16
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n오래전, 누군가도 같은 꿈을 꾸었다네.\n그러다... 조용해졌지.\n하지만 나는 끝을 보겠네.\nSPECEVENT : HoldItTogetherTransformed\n그대는 벌써 그 일부로구먼!\n가장 먼저, 그것도 이리 기꺼이!\nSPECEVENT : HoldItTogetherEnd

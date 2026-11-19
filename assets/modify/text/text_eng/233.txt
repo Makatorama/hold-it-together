@@ -1,0 +1,2 @@
+[TARGETLINE]10
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nYou, too, have been pulled at, I see.\nYet here you are, all of you.\nSPECEVENT : HoldItTogetherTransformed\nEven so, no one could keep you away!\nSPECEVENT : HoldItTogetherEnd

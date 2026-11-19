@@ -1,0 +1,5 @@
+[TARGETLINE]2
+[ADDBEFORE]SPECEVENT : HoldItTogetherTransformed\n
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nOA OA, they are my shadows. I have been watching you both.\nSPECEVENT : HoldItTogetherEnd
+[TARGETLINE]4
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nTwice as nice, with two of you! OA!\nSPECEVENT : HoldItTogetherTransformed\n...If you are still you, that is.\nSPECEVENT : HoldItTogetherEnd

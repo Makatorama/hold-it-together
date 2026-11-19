@@ -1,0 +1,2 @@
+[TARGETLINE]8
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n이상하지. 그 의지가 멀게 느껴지지 않는구먼.\nSPECEVENT : HoldItTogetherTransformed\n그대도 느껴지는가?\n신경 쓰지 말게. 그게 무엇이든, 여기선 그대에게 닿지 못할 테니.\nSPECEVENT : HoldItTogetherEnd

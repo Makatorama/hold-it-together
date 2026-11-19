@@ -29,6 +29,7 @@ public class Plugin : BaseUnityPlugin
         EndingHooks.Apply();
         DreamHooks.Apply();
         VoidSeaHooks.Apply();
+        DialogueHooks.Apply();
     }
 
     private void OnDisable()
@@ -40,5 +41,6 @@ public class Plugin : BaseUnityPlugin
         EndingHooks.Undo();
         DreamHooks.Undo();
         VoidSeaHooks.Undo();
+        DialogueHooks.Undo();
     }
 }

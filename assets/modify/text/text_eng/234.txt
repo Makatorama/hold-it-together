@@ -1,0 +1,2 @@
+[TARGETLINE]6
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nThough I never did learn which way you lean...\nSPECEVENT : HoldItTogetherTransformed\nThough in you, perhaps, it has decided already...\nSPECEVENT : HoldItTogetherEnd

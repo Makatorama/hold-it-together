@@ -1,0 +1,8 @@
+[TARGETLINE]6
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nYou must already know you are not well.\nPEBBLESWAIT : 10\n...On the surface, at least. What is in you is unbroken.\nMine would have been too, if she hadn't interrupted-\n15 : 20 : ...\nIt doesn't matter. I will attempt to do something to help you hold together a little longer.\nSPECEVENT : HoldItTogetherTransformed\nI was going to tell you that you are not well. ...That is no longer the word for it.\nWhat was in you has finished growing. This is what I would have become, if she hadn't interrupted-\n15 : 20 : ...\nIt was too much to hold onto alone.\nI could not even mend my own, but I can at least try to buy you a little time.\nSPECEVENT : HoldItTogetherEnd
+[TARGETLINE]8
+[REPLACE]
+[TARGETLINE]10
+[REPLACE]
+[TARGETLINE]12
+[REPLACE]

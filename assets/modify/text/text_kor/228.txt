@@ -1,0 +1,2 @@
+[TARGETLINE]10
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n언젠가 내가 따라갈 수 없는 곳으로 그대가 떠나더라도,\n...자리는 늘 남겨 두겠네.\nSPECEVENT : HoldItTogetherTransformed\n그대도 이제 떠날 필요가 없지 않은가?\nSPECEVENT : HoldItTogetherEnd

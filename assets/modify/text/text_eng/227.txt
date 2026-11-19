@@ -1,0 +1,2 @@
+[TARGETLINE]8
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nStrange. That will does not feel far away.\nSPECEVENT : HoldItTogetherTransformed\nYou feel it too now, don't you?\nNever mind it. Whatever it is, it cannot reach you here.\nSPECEVENT : HoldItTogetherEnd

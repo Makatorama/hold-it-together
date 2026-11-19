@@ -1,0 +1,2 @@
+[TARGETLINE]4
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n어라라, 자기한테는 먹히고 있는 거려나?\nSPECEVENT : HoldItTogetherTransformed\n어라라, 자기한테는 먹혀 버린 거려나?\nSPECEVENT : HoldItTogetherEnd

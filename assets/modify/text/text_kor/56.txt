@@ -1,0 +1,8 @@
+[TARGETLINE]6
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n이미 알고 있겠지만, 네 상태는 좋지 않아.\nPEBBLESWAIT : 10\n...적어도 겉으로는 말이야. 네 안의 그건 망가지지 않았어.\n내 것도 그랬을 거야. 달이 끼어들지만 않았어도-\n15 : 20 : ...\n상관없어. 네가 조금 더 오래 무너지지 않도록 손은 써보겠어.\nSPECEVENT : HoldItTogetherTransformed\n네 상태는 좋지 않다고 말하려 했건만. ...이젠 그런 말로는 모자라겠군.\n네 안의 그건 이제 다 자라 버렸어. 달이 끼어들지만 않았다면, 나도 이렇게-\n15 : 20 : ...\n혼자서는 감당할 수 없는 것이었어.\n내 것조차 고치지 못했지만, 네 시간을 조금 벌어주는 것 정도는 해보겠어.\nSPECEVENT : HoldItTogetherEnd
+[TARGETLINE]8
+[REPLACE]
+[TARGETLINE]10
+[REPLACE]
+[TARGETLINE]12
+[REPLACE]

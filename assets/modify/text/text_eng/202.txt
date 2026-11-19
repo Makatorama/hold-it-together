@@ -1,0 +1,2 @@
+[TARGETLINE]4
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nOho... unless it is being eaten by itself?\nSPECEVENT : HoldItTogetherTransformed\nOho... unless it already got eaten by itself?\nSPECEVENT : HoldItTogetherEnd

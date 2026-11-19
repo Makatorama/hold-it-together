@@ -1,0 +1,2 @@
+[TARGETLINE]8
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nDid I find this purpose, or was it set in me before I woke?\nIt makes no difference to me. But you seem the sort to wonder.\nSPECEVENT : HoldItTogetherTransformed\nI am glad we share it, you and I.\nSPECEVENT : HoldItTogetherEnd

@@ -1,2 +1,2 @@
 * text=auto eol=lf
-**/strings.txt -text
+**/text_*/*.txt -text

@@ -1,0 +1,2 @@
+[TARGETLINE]8
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n과연 이 목적은 내가 찾은 걸까, 깨어나기 전부터 심어져 있던 걸까?\n나야 어느 쪽이든 상관없지만 그대는 궁금해할 성싶구먼.\nSPECEVENT : HoldItTogetherTransformed\n그대와 같은 목적을 나누게 되어 기쁘다네.\nSPECEVENT : HoldItTogetherEnd

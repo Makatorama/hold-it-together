@@ -1,0 +1,8 @@
+[TARGETLINE]16
+[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\nAnd one more, inside you...?\n
+[TARGETLINE]18
+[ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\nYou are not-\n0 : 40 : ...\n...What happened to you, little one?\nSPECEVENT : HoldItTogetherEnd
+[TARGETLINE]28
+[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n
+[TARGETLINE]30
+[ADDAFTER]\n20 : 0 : ...I think. I hope.\nSPECEVENT : HoldItTogetherTransformed\n20 : 0 : Little friend. I won't tell you that you will wake again.\nIf anything left of you can still hear me...\n40 : 0 : please know that you were kind.\nSPECEVENT : HoldItTogetherEnd
