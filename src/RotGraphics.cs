@@ -323,7 +323,7 @@ internal class RotGraphics : DaddyGraphics.IHaveRotGraphics
 
         if (_module.IsTransformed)
         {
-            _bodyColor = rCam.currentPalette.blackColor;
+            _bodyColor = Config.CustomRotBodyColor ?? rCam.currentPalette.blackColor;
 
             for (int i = 0; i < _firstSprite; ++i)
             {

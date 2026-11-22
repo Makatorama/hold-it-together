@@ -142,7 +142,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     public static RotModule? Of(Player player) => _modulesOf.TryGetValue(player, out RotModule module) ? module : null;
 
-    public static Color RotColor(Room? room) => room?.world.region?.regionParams.corruptionEffectColor ?? new Color(0f, 0f, 1f);
+    public static Color RotColor(Room? room) => Config.CustomRotEyeColor ?? room?.world.region?.regionParams.corruptionEffectColor ?? new Color(0f, 0f, 1f);
 
     public bool IsActiveTentacle(int number) => IsCurrentTentacle(number) && number - _firstTentacle < _activeTentacleCount;
 

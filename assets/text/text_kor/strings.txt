@@ -3,6 +3,12 @@ pjhgamma.holdittogether-description|하나의 몸, 두 개의 자아. 슬러그�
 
 Hallucination volume|환청 볼륨
 Changes the volume of the hallucination|환청의 볼륨 바꾸기
+Custom rot colors|커스텀 부패 색
+Uses custom colors for the rot|부패에 커스텀 색 쓰기
+Rot body|부패 몸
+Colors the rot's body|부패의 몸 색 정하기
+Rot eyes|부패 눈
+Colors the rot's eyes|부패의 눈 색 정하기
 
 The rot is fading.|부패가 사그라들고 있다.
 The slugcat is fading.|슬러그캣이 사그라들고 있다.
