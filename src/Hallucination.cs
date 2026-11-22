@@ -8,8 +8,6 @@ internal class Hallucination(Player body, SystemState system)
 {
     private const int FadeLength = SystemState.HallucinationLeadLength;
 
-    private const float Volume = 0.3f;
-
     private const float PitchSpread = 1f / 3f;
 
     private readonly DisembodiedDynamicSoundLoop _voice = new(body) { VolumeGroup = 1 };
@@ -34,8 +32,8 @@ internal class Hallucination(Player body, SystemState system)
             }
         }
 
-        _voice.Volume = _level * Volume;
-        _tinnitus.Volume = _level * Volume;
+        _voice.Volume = _level * Config.HallucinationVolume.Value;
+        _tinnitus.Volume = _level * Config.HallucinationVolume.Value;
         _voice.Update();
         _tinnitus.Update();
     }

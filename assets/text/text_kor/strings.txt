@@ -1,6 +1,9 @@
 0pjhgamma.holdittogether-name|무너지지 마
 pjhgamma.holdittogether-description|하나의 몸, 두 개의 자아. 슬러그캣과 부패. 하나의 자아로는 감당할 수 없는, 위대한 난제의 미완의 답.
 
+Hallucination volume|환청 볼륨
+Changes the volume of the hallucination|환청의 볼륨 바꾸기
+
 The rot is fading.|부패가 사그라들고 있다.
 The slugcat is fading.|슬러그캣이 사그라들고 있다.
 The rot has overgrown the body.|부패가 몸을 뒤덮었다.

@@ -22,6 +22,8 @@ public class Plugin : BaseUnityPlugin
 
     private void OnEnable()
     {
+        On.RainWorld.OnModsInit += On_RainWorld_OnModsInit;
+
         RotHooks.Apply();
         FoodHooks.Apply();
         ViewHooks.Apply();
@@ -34,6 +36,8 @@ public class Plugin : BaseUnityPlugin
 
     private void OnDisable()
     {
+        On.RainWorld.OnModsInit -= On_RainWorld_OnModsInit;
+
         RotHooks.Undo();
         FoodHooks.Undo();
         ViewHooks.Undo();
@@ -42,5 +46,12 @@ public class Plugin : BaseUnityPlugin
         DreamHooks.Undo();
         VoidSeaHooks.Undo();
         DialogueHooks.Undo();
+    }
+
+    private void On_RainWorld_OnModsInit(On.RainWorld.orig_OnModsInit orig, RainWorld self)
+    {
+        orig(self);
+
+        MachineConnector.SetRegisteredOI(GUID, RemixMenu.Instance);
     }
 }
