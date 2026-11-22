@@ -23,7 +23,7 @@ internal static class ViewHooks
     {
         orig(self, cam);
 
-        if (cam.game.IsStorySession)
+        if (SystemState.Of(cam.game) != null)
         {
             self.AddPart(new RotView(self, cam));
         }

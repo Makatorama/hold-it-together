@@ -1,3 +1,3 @@
 [TARGETLINE]26
-[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n하지만 네 것은... 나의 것과는 다른 모양이군.\n
-[ADDAFTER]\n그 길이 네 안의 그것까지 받아들일지는 모르겠지만.\nSPECEVENT : HoldItTogetherTransformed\n네 안에서는 다 자라 버렸군. 그게 나의 것과 같은지는 이제 모르겠어.\n나의 경우는 어찌할 도리가 없어. 어쩌면 너도 마찬가지겠지.\n그래도 네가 아직 남아 있다면, 너에게도 오래된 길은 열려 있어.\nSPECEVENT : HoldItTogetherEnd
+[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n하지만 네 것은... 나의 것과는 다른 모양이군.\nSPECEVENT : HoldItTogetherVanillaOrUntransformed\n
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n그 길이 네 안의 그것까지 받아들일지는 모르겠지만.\nSPECEVENT : HoldItTogetherTransformed\n네 안에서는 다 자라 버렸군. 그게 나의 것과 같은지는 이제 모르겠어.\n나의 경우는 어찌할 도리가 없어. 어쩌면 너도 마찬가지겠지.\n그래도 네가 아직 남아 있다면, 너에게도 오래된 길은 열려 있어.\nSPECEVENT : HoldItTogetherEnd

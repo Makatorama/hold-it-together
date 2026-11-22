@@ -1,5 +1,5 @@
 [TARGETLINE]2
-[ADDBEFORE]SPECEVENT : HoldItTogetherTransformed\n
+[ADDBEFORE]SPECEVENT : HoldItTogetherVanillaOrTransformed\n
 [ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n오아 오아, 내 그림자들이구나. 너희를 지켜보고 있었어.\nSPECEVENT : HoldItTogetherEnd
 [TARGETLINE]4
 [ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n둘이라서 두 배로 좋아! 오아!\nSPECEVENT : HoldItTogetherTransformed\n...네가 아직 너라면.\nSPECEVENT : HoldItTogetherEnd

@@ -1,6 +1,10 @@
 0pjhgamma.holdittogether-name|무너지지 마
 pjhgamma.holdittogether-description|하나의 몸, 두 개의 자아. 슬러그캣과 부패. 하나의 자아로는 감당할 수 없는, 위대한 난제의 미완의 답.
 
+Slugcats|슬러그캣
+Applies the mod when playing as this slugcat|이 슬러그캣으로 플레이할 때 모드 적용하기
+
+Other|기타
 Hallucination volume|환청 볼륨
 Changes the volume of the hallucination|환청의 볼륨 바꾸기
 Custom rot colors|커스텀 부패 색

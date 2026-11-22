@@ -1,3 +1,3 @@
 [TARGETLINE]18
-[ADDBEFORE]SPECEVENT : HoldItTogetherTransformed\n
-[ADDAFTER]\nEven like this.\nSPECEVENT : HoldItTogetherUntransformed\nNever forget that, my little shadows.\nSPECEVENT : HoldItTogetherEnd
+[ADDBEFORE]SPECEVENT : HoldItTogetherVanillaOrTransformed\n
+[ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\nEven like this.\nSPECEVENT : HoldItTogetherUntransformed\nNever forget that, my little shadows.\nSPECEVENT : HoldItTogetherEnd

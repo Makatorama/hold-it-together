@@ -4,6 +4,12 @@ namespace HoldItTogether;
 
 internal static class DialogueHooks
 {
+    private const string VanillaMarker = "HoldItTogetherVanilla";
+
+    private const string VanillaOrUntransformedMarker = "HoldItTogetherVanillaOrUntransformed";
+
+    private const string VanillaOrTransformedMarker = "HoldItTogetherVanillaOrTransformed";
+
     private const string UntransformedMarker = "HoldItTogetherUntransformed";
 
     private const string TransformedMarker = "HoldItTogetherTransformed";
@@ -26,32 +32,33 @@ internal static class DialogueHooks
 
         orig(self, fileName, saveFile, oneRandomLine, randomSeed);
 
-        List<Conversation.DialogueEvent> kept = KeepBranch(self.events.Skip(start), Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game && SystemState.Of(game) is { IsTransformed: true });
+        List<Conversation.DialogueEvent> kept = KeepBranch(self.events.Skip(start), Custom.rainWorld.processManager.currentMainLoop is RainWorldGame game ? SystemState.Of(game)?.IsTransformed : null);
 
         self.events.RemoveRange(start, self.events.Count - start);
         self.events.AddRange(kept);
     }
 
-    private static List<Conversation.DialogueEvent> KeepBranch(IEnumerable<Conversation.DialogueEvent> events, bool isTransformed)
+    private static List<Conversation.DialogueEvent> KeepBranch(IEnumerable<Conversation.DialogueEvent> events, bool? isTransformed)
     {
         List<Conversation.DialogueEvent> kept = [];
         bool isKept = true;
 
         foreach (var dialogueEvent in events)
         {
-            string? marker = (dialogueEvent as Conversation.SpecialEvent)?.eventName;
+            bool? isBranchKept = (dialogueEvent as Conversation.SpecialEvent)?.eventName switch
+            {
+                VanillaMarker => isTransformed == null,
+                VanillaOrUntransformedMarker => isTransformed != true,
+                VanillaOrTransformedMarker => isTransformed != false,
+                UntransformedMarker => isTransformed == false,
+                TransformedMarker => isTransformed == true,
+                EndMarker => true,
+                _ => null
+            };
 
-            if (marker == UntransformedMarker)
+            if (isBranchKept is { } value)
             {
-                isKept = !isTransformed;
-            }
-            else if (marker == TransformedMarker)
-            {
-                isKept = isTransformed;
-            }
-            else if (marker == EndMarker)
-            {
-                isKept = true;
+                isKept = value;
             }
             else if (isKept)
             {

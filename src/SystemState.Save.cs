@@ -9,7 +9,7 @@ internal partial class SystemState
 
     private const string StarvedKey = "HOLDITTOGETHERSTARVED<svB>1";
 
-    public static SystemState? FromSave(SaveState saveState) => FromSave(EntryOf(saveState), saveState.food);
+    public static SystemState? FromSave(SaveState saveState) => Config.HasRot(saveState.saveStateNumber) ? FromSave(EntryOf(saveState), saveState.food) : null;
 
     public static SystemState? FromSave(string saveText, int food)
     {
@@ -30,6 +30,11 @@ internal partial class SystemState
 
     public static SavedGame SavedGameOf(PlayerProgression progression, SlugcatStats.Name slugcat)
     {
+        if (!Config.HasRot(slugcat))
+        {
+            return new(null, null);
+        }
+
         if (progression.currentSaveState is { } current && current.saveStateNumber == slugcat)
         {
             return new(current, null);
@@ -60,7 +65,7 @@ internal partial class SystemState
 
     public static void LoadStarved(SaveState saveState)
     {
-        if (saveState.unrecognizedSaveStrings.Contains(StarvedKey))
+        if (saveState.unrecognizedSaveStrings.Contains(StarvedKey) && Config.HasRot(saveState.saveStateNumber))
         {
             saveState.malnourished = true;
         }

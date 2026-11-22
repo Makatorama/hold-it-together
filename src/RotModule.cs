@@ -134,7 +134,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
     {
         RainWorldGame game = player.abstractCreature.world.game;
 
-        if (game.IsStorySession && !game.wasAnArtificerDream && !player.isNPC && player.playerState.playerNumber == 0)
+        if (game.IsStorySession && !game.wasAnArtificerDream && !player.isNPC && player.playerState.playerNumber == 0 && Config.HasRot(game.StoryCharacter))
         {
             _modulesOf.Add(player, new RotModule(player, SystemState.Attach(game)));
         }

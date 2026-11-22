@@ -13,7 +13,7 @@ internal static partial class StageHooks
     {
         orig(self, cam);
 
-        if (cam.game.IsStorySession)
+        if (SystemState.Of(cam.game) != null)
         {
             self.AddPart(new GameStageArc(self, cam));
         }

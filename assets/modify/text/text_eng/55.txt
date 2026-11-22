@@ -1,9 +1,10 @@
 [TARGETLINE]2
-[REPLACE]SPECEVENT : HoldItTogetherUntransformed\nHello! You're all right, little saviour!
+[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\nHello! You're all right, little saviour!\nSPECEVENT : HoldItTogetherTransformed\n...Hello, little saviour.\n0 : 40 : ...\nIs it still... you, looking at me?\nSPECEVENT : HoldItTogetherVanilla\n
 [TARGETLINE]4
-[ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\n...Hello, little saviour.\n0 : 40 : ...\nIs it still... you, looking at me?\nSPECEVENT : HoldItTogetherEnd
+[ADDBEFORE]SPECEVENT : HoldItTogetherVanillaOrUntransformed\n
+[ADDAFTER]\nSPECEVENT : HoldItTogetherEnd
 [TARGETLINE]8
-[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n
-[ADDAFTER]\nThe other one in you is looking at me too, isn't it?
+[ADDBEFORE]SPECEVENT : HoldItTogetherVanillaOrUntransformed\n
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\nThe other one in you is looking at me too, isn't it?\n30 : 0 : I hope... this was meaningful for both of you.\nSPECEVENT : HoldItTogetherTransformed\nIt was the two of you who gave me this time. I hope what I feel reaches the little one too.\n30 : 0 : I hope... this was meaningful for both of you.\nSPECEVENT : HoldItTogetherVanilla
 [TARGETLINE]10
-[REPLACE]SPECEVENT : HoldItTogetherTransformed\nIt was the two of you who gave me this time. I hope what I feel reaches the little one too.\nSPECEVENT : HoldItTogetherEnd\n30 : 0 : I hope... this was meaningful for both of you.
+[ADDAFTER]\nSPECEVENT : HoldItTogetherEnd

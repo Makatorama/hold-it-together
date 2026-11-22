@@ -1,3 +1,3 @@
 [TARGETLINE]18
-[ADDBEFORE]SPECEVENT : HoldItTogetherTransformed\n
-[ADDAFTER]\n이런 모습이어도 말이야.\nSPECEVENT : HoldItTogetherUntransformed\n절대 잊지 말라고, 내 작은 그림자들.\nSPECEVENT : HoldItTogetherEnd
+[ADDBEFORE]SPECEVENT : HoldItTogetherVanillaOrTransformed\n
+[ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\n이런 모습이어도 말이야.\nSPECEVENT : HoldItTogetherUntransformed\n절대 잊지 말라고, 내 작은 그림자들.\nSPECEVENT : HoldItTogetherEnd

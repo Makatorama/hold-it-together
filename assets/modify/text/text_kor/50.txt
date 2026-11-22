@@ -1,8 +1,8 @@
 [TARGETLINE]16
-[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n그리고 네 안에 하나 더...?\n
+[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n그리고 네 안에 하나 더...?\nSPECEVENT : HoldItTogetherVanillaOrUntransformed\n
 [TARGETLINE]18
 [ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\n상태가-\n0 : 40 : ...\n...대체 무슨 일이 있었던 거니, 작은 아이야?\nSPECEVENT : HoldItTogetherEnd
 [TARGETLINE]28
-[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n
+[ADDBEFORE]SPECEVENT : HoldItTogetherVanillaOrUntransformed\n
 [TARGETLINE]30
-[ADDAFTER]\n20 : 0 : ...그럴 거야. 그러길 바라.\nSPECEVENT : HoldItTogetherTransformed\n20 : 0 : 작은 친구야. 다시 깨어날 거라고는 말하지 않을게.\n만약 네 안에 아직 내 말을 들을 무언가가 남아 있다면...\n40 : 0 : 네가 다정했다는 걸 알았으면 좋겠구나.\nSPECEVENT : HoldItTogetherEnd
+[ADDAFTER]\nSPECEVENT : HoldItTogetherUntransformed\n20 : 0 : ...그럴 거야. 그러길 바라.\nSPECEVENT : HoldItTogetherTransformed\n20 : 0 : 작은 친구야. 다시 깨어날 거라고는 말하지 않을게.\n만약 네 안에 아직 내 말을 들을 무언가가 남아 있다면...\n40 : 0 : 네가 다정했다는 걸 알았으면 좋겠구나.\nSPECEVENT : HoldItTogetherEnd

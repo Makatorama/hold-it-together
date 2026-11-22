@@ -1,5 +1,5 @@
 [TARGETLINE]12
-[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n
+[ADDBEFORE]SPECEVENT : HoldItTogetherVanillaOrUntransformed\n
 [TARGETLINE]20
-[ADDBEFORE]Sprinkled with starlight...\n
+[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\nSprinkled with starlight...\nSPECEVENT : HoldItTogetherVanillaOrUntransformed\n
 [ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\nA small god? ...No. Not that either.\n...What ARE you?\nSPECEVENT : HoldItTogetherEnd

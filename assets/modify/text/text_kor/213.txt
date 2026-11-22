@@ -1,5 +1,5 @@
 [TARGETLINE]12
-[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n
+[ADDBEFORE]SPECEVENT : HoldItTogetherVanillaOrUntransformed\n
 [TARGETLINE]20
-[ADDBEFORE]별빛을 솔솔 뿌린...\n
+[ADDBEFORE]SPECEVENT : HoldItTogetherUntransformed\n별빛을 솔솔 뿌린...\nSPECEVENT : HoldItTogetherVanillaOrUntransformed\n
 [ADDAFTER]\nSPECEVENT : HoldItTogetherTransformed\n작은 신? ...아니. 그것도 아니야.\n...넌 대체 뭐야?\nSPECEVENT : HoldItTogetherEnd
