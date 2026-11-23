@@ -6,7 +6,17 @@ internal partial class SystemState
 {
     public static (int Stage, float Margin)? LastSleep { get; private set; }
 
-    public int NextShift(SlugcatStats.Name character) => Math.Sign(MarginOf(character));
+    public int NextShift(SlugcatStats.Name character)
+    {
+        int shift = Config.StageLock.Value ? 0 : Math.Sign(MarginOf(character));
+
+        if (Config.NoSleepDeath.Value && StepsPastEdge(shift))
+        {
+            shift = 0;
+        }
+
+        return shift;
+    }
 
     public bool StepsPastEdge(int shift) => Stage + shift < 0 || Stage + shift > (IsTransformed ? TransformedStage : MaxStage);
 

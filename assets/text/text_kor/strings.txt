@@ -14,6 +14,24 @@ Colors the rot's body|부패의 몸 색 정하기
 Rot eyes|부패 눈
 Colors the rot's eyes|부패의 눈 색 정하기
 
+Cheats|치트
+No blindness|어둠 없음
+Shows the room without the rot's darkness|부패의 어둠 없이 방 보여 주기
+No death in sleep|잠잘 때 죽음 없음
+Keeps the body from dying in its sleep|잠자는 동안 몸이 죽지 않게 하기
+Stage lock|단계 고정
+Keeps the stage when sleeping|잠잘 때 단계 유지하기
+Stage down|단계 내리기
+Lowers the stage with this key|이 키로 단계 내리기
+Stage up|단계 올리기
+Raises the stage with this key|이 키로 단계 올리기
+Feed slugcat|슬러그캣 먹이기
+Gives the slugcat a food pip with this key|이 키로 슬러그캣에게 음식 한 칸 주기
+Feed rot|부패 먹이기
+Gives the rot a food pip with this key|이 키로 부패에게 음식 한 칸 주기
+Transformed body health|변신한 몸 체력
+Sets how much harm the transformed body can take|변신한 몸이 견딜 수 있는 피해 정하기
+
 The rot is fading.|부패가 사그라들고 있다.
 The slugcat is fading.|슬러그캣이 사그라들고 있다.
 The rot has overgrown the body.|부패가 몸을 뒤덮었다.

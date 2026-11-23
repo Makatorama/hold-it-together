@@ -13,6 +13,13 @@ internal partial class RotModule
 
     public Vector2 MiddleOfBody => (_body.bodyChunks[0].pos + _body.bodyChunks[1].pos) / 2f;
 
+    public void Feed(Alter alter)
+    {
+        _system.ForcedAlter = alter;
+        _body.AddFood(1);
+        _system.ForcedAlter = null;
+    }
+
     private void UpdateMealHold()
     {
         if (!_rotInput[0].pckp || _meal != null || FindHeldEdible() is not { } stick || !_body.room.VisualContact(_body.mainBodyChunk.pos, stick.Held.firstChunk.pos))

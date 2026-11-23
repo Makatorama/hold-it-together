@@ -6,7 +6,7 @@ internal partial class SystemState
 
     public Alter? SwitchedFronter { get; private set; }
 
-    public Alter FedAlter => SwitchedFronter ?? EatingAlter;
+    public Alter FedAlter => ForcedAlter ?? SwitchedFronter ?? EatingAlter;
 
     public bool IsHallucinating { get; private set; }
 

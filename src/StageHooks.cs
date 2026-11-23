@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace HoldItTogether;
 
 internal static partial class StageHooks
@@ -5,6 +7,7 @@ internal static partial class StageHooks
     public static void Apply()
     {
         On.RainWorldGame.Win += On_RainWorldGame_Win;
+        On.RainWorldGame.RawUpdate += On_RainWorldGame_RawUpdate;
         On.PlayerProgression.SaveWorldStateAndProgression += On_PlayerProgression_SaveWorldStateAndProgression;
         On.SaveState.LoadGame += On_SaveState_LoadGame;
 
@@ -23,6 +26,7 @@ internal static partial class StageHooks
     public static void Undo()
     {
         On.RainWorldGame.Win -= On_RainWorldGame_Win;
+        On.RainWorldGame.RawUpdate -= On_RainWorldGame_RawUpdate;
         On.PlayerProgression.SaveWorldStateAndProgression -= On_PlayerProgression_SaveWorldStateAndProgression;
         On.SaveState.LoadGame -= On_SaveState_LoadGame;
 
@@ -72,6 +76,39 @@ internal static partial class StageHooks
         }
 
         orig(self, malnourished, fromWarpPoint);
+    }
+
+    private static void On_RainWorldGame_RawUpdate(On.RainWorldGame.orig_RawUpdate orig, RainWorldGame self, float dt)
+    {
+        orig(self, dt);
+
+        if (self.GamePaused || SystemState.Of(self) is not { } system)
+        {
+            return;
+        }
+
+        if (Input.GetKeyDown(Config.StageDownKey.Value))
+        {
+            system.ChangeStage(-1);
+        }
+
+        if (Input.GetKeyDown(Config.StageUpKey.Value))
+        {
+            system.ChangeStage(1);
+        }
+
+        if (self.Players[0].realizedCreature is Player body && RotModule.Of(body) is { } module)
+        {
+            if (Input.GetKeyDown(Config.FeedSlugcatKey.Value))
+            {
+                module.Feed(Alter.Slugcat);
+            }
+
+            if (Input.GetKeyDown(Config.FeedRotKey.Value))
+            {
+                module.Feed(Alter.Rot);
+            }
+        }
     }
 
     private static bool On_PlayerProgression_SaveWorldStateAndProgression(On.PlayerProgression.orig_SaveWorldStateAndProgression orig, PlayerProgression self, bool malnourished)

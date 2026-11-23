@@ -232,12 +232,46 @@ internal partial class RotModule
         }
     }
 
+    private void UpdateMode()
+    {
+        if (IsTransformed == _isDaddyMode)
+        {
+            return;
+        }
+
+        ReleaseAll();
+
+        for (int i = 0; i < MaxTentacles; ++i)
+        {
+            DropStuckSpears(i);
+        }
+
+        if (IsTransformed)
+        {
+            SwitchToDaddyMode();
+        }
+        else
+        {
+            SwitchToSlugcatMode();
+        }
+    }
+
     private void SwitchToDaddyMode()
     {
         UseTentacleSet();
+        _isDaddyMode = true;
         _transformedTemplate ??= TransformedTemplate();
+        _transformedTemplate.baseDamageResistance = Config.TransformedHealth.Value;
         _body.abstractCreature.creatureTemplate = _transformedTemplate;
         _body.abstractCreature.tentacleImmune = true;
+    }
+
+    private void SwitchToSlugcatMode()
+    {
+        UseTentacleSet();
+        _isDaddyMode = false;
+        _body.abstractCreature.creatureTemplate = StaticWorld.GetCreatureTemplate(CreatureTemplate.Type.Slugcat);
+        _body.abstractCreature.tentacleImmune = false;
     }
 
     private static CreatureTemplate TransformedTemplate()

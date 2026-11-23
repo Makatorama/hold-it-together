@@ -33,7 +33,7 @@ internal partial class RotView : HudPart
     {
         get
         {
-            if (SystemState.Of(_camera.game) is not { } system || _module?.Body is not { } body || body.dead || !IsInView(body))
+            if (SystemState.Of(_camera.game) is not { } system || _module?.Body is not { } body || body.dead || !IsInView(body) || Config.NoBlindness.Value)
             {
                 return 0f;
             }

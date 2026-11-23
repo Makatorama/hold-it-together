@@ -35,6 +35,8 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
     private int _firstTentacle;
 
+    private bool _isDaddyMode;
+
     private Room? _room;
 
     private Vector2 _moveDirection = Vector2.down;
@@ -184,6 +186,7 @@ internal partial class RotModule : DaddyLongLegs.IHaveRotParts, DaddyLongLegs.IH
 
         UpdateRoom(room);
         UpdateVoidSea(room);
+        UpdateMode();
         UpdateActiveTentacles();
         _ai.Update();
         _system.UpdatePull(room.game.GetStorySession);

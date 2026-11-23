@@ -18,6 +18,8 @@ internal partial class SystemState
 
     public bool IsCountingFood { get; set; }
 
+    public Alter? ForcedAlter { get; set; }
+
     public int Stage { get; private set; } = StartStage;
 
     public bool IsTransformed => Stage == TransformedStage;
@@ -49,6 +51,11 @@ internal partial class SystemState
     public static bool IsSlugcatSide(int stage) => stage * 2 < MaxStage;
 
     public static int QuartersOf(PlayerState state) => state.foodInStomach * 4 + state.quarterFoodPoints;
+
+    public void ChangeStage(int change)
+    {
+        Stage = Mathf.Clamp(Stage + change, 0, TransformedStage);
+    }
 
     public void AddFood(Alter alter, int quarters)
     {
