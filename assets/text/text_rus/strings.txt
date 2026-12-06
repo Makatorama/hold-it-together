@@ -1,5 +1,5 @@
-pjhgamma.holdittogether-name|Hold It Together
-pjhgamma.holdittogether-description|Две личности в одном теле: слизнекот и гниль. Незавершённый ответ на Великую Проблему, слишком тяжёлый для решения в одиночку.
+pjhgamma.holdittogether-name|Держаться вместе
+pjhgamma.holdittogether-description|Две личности в одном теле: слизнекот и гниль. Незавершённый ответ на Великую Проблему, слишком тяжёлый, чтобы удержать его в одиночку.
 
 Slugcats|Слизнекоты
 Applies the mod when playing as this slugcat|Применяет мод при игре за этого слизнекота
