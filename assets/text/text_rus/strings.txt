@@ -1,5 +1,5 @@
 pjhgamma.holdittogether-name|Hold It Together
-pjhgamma.holdittogether-description|Одно тело, две души: слизнекот и гниль. Незавершённый ответ на Великую Проблему, слишком тяжёлый для одной души.
+pjhgamma.holdittogether-description|Две личности в одном теле: слизнекот и гниль. Незавершённый ответ на Великую Проблему, слишком тяжёлый для решения в одиночку.
 
 Slugcats|Слизнекоты
 Applies the mod when playing as this slugcat|Применяет мод при игре за этого слизнекота
@@ -15,8 +15,6 @@ Rot eyes|Глаза гнили
 Colors the rot's eyes|Задаёт цвет глаз гнили
 
 Cheats|Читы
-The following cheats contain spoilers.|Следующие читы содержат спойлеры.
-Are you sure you want to continue?|Вы уверены, что хотите продолжить?
 No blindness|Без слепоты
 Shows the room without the rot's darkness|Показывает комнату без тьмы гнили
 No death in sleep|Без смерти во сне
@@ -34,12 +32,12 @@ Gives the rot a food pip with this key|Даёт гнили одну единиц
 Transformed body health|Здоровье изменённого тела
 Sets how much harm the transformed body can take|Задаёт, какой урон способно выдержать изменённое тело
 
-The rot is fading.|Гниль слабеет.
-The slugcat is fading.|Слизнекот слабеет.
+The rot is fading.|Гниль угасает.
+The slugcat is fading.|Слизнекот угасает.
 The rot has overgrown the body.|Гниль захватила тело.
 The body is starving.|Тело голодает.
 
 ...So that is what was growing in you.|...Значит, вот что росло в тебе.
 ...You're moving? No... that isn't you, is it?|...Ты двигаешься? Нет... ведь это не ты?
-...It gets up again? OA... no. Something else got up.|...Оно снова поднимается? ОА... нет. Поднялось что-то другое.
+...It gets up again? OA... no. Something else got up.|...Оно снова поднимается? ХОА... нет. Поднялось что-то другое.
 Rise, friend! ...Friend?|Вставай, друг! ...Друг?
